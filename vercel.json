@@ -1,0 +1,12 @@
+{
+  "trailingSlash": false,
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/date/latest", "destination": "/review.html" },
+    { "source": "/date/:slug", "destination": "/review.html?date=:slug" },
+    { "source": "/", "destination": "/index.html" }
+  ],
+  "redirects": [
+    { "source": "/date/:slug/", "destination": "/date/:slug", "permanent": true }
+  ]
+}

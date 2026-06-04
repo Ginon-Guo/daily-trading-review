@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A股行情速览卡 · 2026.06.04</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+/* ====================================================
+   RESET & BASE
+   ==================================================== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #060a14;
+  --card-bg-1: #131b2f;
+  --card-bg-2: #0f1628;
+  --gold: #d4a853;
+  --gold-dim: rgba(212,168,83,0.12);
+  --gold-glow: rgba(212,168,83,0.25);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.15);
+  --green: #22c55e;
+  --green-dim: rgba(34,197,94,0.15);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245,158,11,0.15);
+  --text: #f0f0f5;
+  --text-dim: rgba(255,255,255,0.45);
+  --text-mid: rgba(255,255,255,0.65);
+  --border-subtle: rgba(255,255,255,0.06);
+  --font-serif: 'Noto Serif SC','Source Han Serif SC','STSong',serif;
+  --font-mono: 'JetBrains Mono','Fira Code','Consolas',monospace;
+  --font-sans: 'Noto Sans SC',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --card-w: 360px;
+  --card-h: 480px;
+  --gap: 28px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ====================================================
+   CAROUSEL CONTAINER
+   ==================================================== */
+.carousel-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.carousel-track {
+  display: flex;
+  gap: var(--gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  height: var(--card-h);
+  align-items: center;
+  padding: 0;
+  /* hide scrollbar */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.carousel-track::-webkit-scrollbar { display: none; }
+
+/* ====================================================
+   CARDS
+   ==================================================== */
+.card {
+  flex: 0 0 var(--card-w);
+  height: var(--card-h);
+  aspect-ratio: 3 / 4;
+  scroll-snap-align: center;
+  background: linear-gradient(165deg, var(--card-bg-1), var(--card-bg-2));
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  transition: opacity 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 0.45s ease,
+              box-shadow 0.45s ease;
+  opacity: 0.6;
+  transform: scale(0.88);
+  will-change: transform, opacity;
+  overflow: hidden;
+  position: relative;
+}
+
+.card.active {
+  opacity: 1;
+  transform: scale(1);
+  border-color: var(--gold-dim);
+  box-shadow: 0 8px 48px rgba(0,0,0,0.5);
+}
+
+/* card inner layout */
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+}
+.card-title .gold { color: var(--gold); }
+.card-date {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+  margin-top: 2px;
+}
+.card-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+.tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(212,168,83,0.1);
+  border: 1px solid rgba(212,168,83,0.2);
+  color: var(--gold);
+  letter-spacing: 0.5px;
+}
+.tag-red {
+  background: var(--red-dim);
+  border-color: rgba(239,68,68,0.25);
+  color: var(--red);
+}
+.tag-green {
+  background: var(--green-dim);
+  border-color: rgba(34,197,94,0.25);
+  color: var(--green);
+}
+.tag-amber {
+  background: var(--amber-dim);
+  border-color: rgba(245,158,11,0.25);
+  color: var(--amber);
+}
+.card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.card-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  margin: 8px 0;
+  flex-shrink: 0;
+}
+
+/* ====================================================
+   CARD 1 — MARKET DASHBOARD
+   ==================================================== */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  flex: 1;
+  align-content: center;
+}
+.index-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 10px;
+  padding: 12px 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: border-color 0.3s, background 0.3s;
+}
+.index-card:hover {
+  border-color: rgba(212,168,83,0.2);
+  background: rgba(212,168,83,0.04);
+}
+.index-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-mid);
+  letter-spacing: 0.3px;
+  margin-bottom: 4px;
+}
+.index-value {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+.index-change {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+.index-change.up { color: var(--red); }
+.index-change.down { color: var(--green); }
+.qualitative-line {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-mid);
+  margin-top: 8px;
+  letter-spacing: 0.3px;
+}
+.qualitative-line strong { color: var(--text); font-weight: 600; }
+
+/* ====================================================
+   CARD 2 — MARKET DATA
+   ==================================================== */
+.data-list { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.data-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.data-row:last-child { border-bottom: none; }
+.data-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-weight: 400;
+}
+.data-label .sub { font-size: 9px; color: var(--text-dim); }
+.data-value {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: right;
+}
+.data-value .sub-info {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--text-dim);
+  display: block;
+  margin-top: -1px;
+}
+.data-value.red { color: var(--red); }
+.data-value.green { color: var(--green); }
+.data-value.gold { color: var(--gold); }
+
+/* sentiment bar */
+.sentiment-section { margin-top: 10px; flex-shrink: 0; }
+.sentiment-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+.sentiment-bar {
+  height: 8px;
+  border-radius: 4px;
+  display: flex;
+  overflow: hidden;
+  background: rgba(255,255,255,0.05);
+}
+.sentiment-bar .up-seg {
+  background: linear-gradient(90deg, var(--red), #f87171);
+  border-radius: 4px 0 0 4px;
+  transition: width 0.6s ease;
+  height: 100%;
+}
+.sentiment-bar .down-seg {
+  background: linear-gradient(90deg, #16a34a, var(--green));
+  border-radius: 0 4px 4px 0;
+  transition: width 0.6s ease;
+  height: 100%;
+}
+.sentiment-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 9px;
+  color: var(--text-dim);
+}
+.sentiment-meta span { display: flex; align-items: center; gap: 3px; }
+.sentiment-meta .dot { display: inline-block; width: 4px; height: 4px; border-radius: 50%; }
+.sentiment-meta .dot.red { background: var(--red); }
+.sentiment-meta .dot.green { background: var(--green); }
+.sentiment-meta .dot.gold { background: var(--gold); }
+
+/* ====================================================
+   CARD 3 & 4 — SECTORS
+   ==================================================== */
+.sector-list { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.sector-item {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.sector-item:last-child { border-bottom: none; }
+.sector-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+.sector-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+.sector-change {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+.sector-change.up { color: var(--red); }
+.sector-change.down { color: var(--green); }
+.sector-bar-wrap {
+  height: 4px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 2px;
+}
+.sector-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.sector-bar-fill.up { background: linear-gradient(90deg, #dc2626, var(--red)); }
+.sector-bar-fill.down { background: linear-gradient(90deg, #16a34a, var(--green)); }
+.sector-desc {
+  font-size: 9px;
+  color: var(--text-dim);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ====================================================
+   CARD 5 — CAPITAL FLOW
+   ==================================================== */
+.flow-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-content: start;
+}
+.flow-col-title {
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  letter-spacing: 0.3px;
+}
+.flow-col-title.inflow { background: var(--red-dim); color: var(--red); }
+.flow-col-title.outflow { background: var(--green-dim); color: var(--green); }
+.flow-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  padding: 2px 4px;
+}
+.flow-item .name { color: var(--text-mid); }
+.flow-item .val { font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+.flow-item .val.red { color: var(--red); }
+.flow-item .val.green { color: var(--green); }
+
+/* north-bound central card */
+.flow-central {
+  margin-top: 6px;
+  border: 1px solid rgba(212,168,83,0.25);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: rgba(212,168,83,0.04);
+  flex-shrink: 0;
+}
+.flow-central-title {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--gold);
+  text-align: center;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.flow-central-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  padding: 1px 0;
+}
+.flow-central-row .l { color: var(--text-dim); }
+.flow-central-row .r { font-family: var(--font-mono); font-weight: 600; color: var(--text); }
+.flow-central-row .r.gold { color: var(--gold); }
+
+/* warning bar */
+.warning-bar {
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: rgba(245,158,11,0.1);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 4px 4px 0;
+  font-size: 9px;
+  color: var(--amber);
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+.warning-bar strong { font-weight: 600; }
+
+/* ====================================================
+   CARD 6 — HIGHLIGHTS & RISKS
+   ==================================================== */
+.spotlight-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.spot-item {
+  flex: 1;
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
+}
+.spot-item.leader {
+  background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(239,68,68,0.04));
+  border: 1px solid rgba(239,68,68,0.15);
+}
+.spot-item.flash {
+  background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(245,158,11,0.04));
+  border: 1px solid rgba(245,158,11,0.15);
+}
+.spot-item.danger {
+  background: linear-gradient(135deg, rgba(34,197,94,0.12), rgba(34,197,94,0.04));
+  border: 1px solid rgba(34,197,94,0.15);
+}
+.spot-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+.spot-item.leader .spot-label { color: var(--red); }
+.spot-item.flash .spot-label { color: var(--amber); }
+.spot-item.danger .spot-label { color: var(--green); }
+.spot-main {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.3;
+}
+.spot-main .highlight { color: var(--gold); font-weight: 600; }
+.spot-sub {
+  font-size: 9px;
+  color: var(--text-dim);
+  line-height: 1.2;
+  margin-top: 1px;
+}
+
+/* ====================================================
+   CARD 7 — CORE THESIS
+   ==================================================== */
+.thesis-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 4px;
+}
+.thesis-quote {
+  font-family: var(--font-serif);
+  font-size: 48px;
+  line-height: 1;
+  color: var(--gold);
+  opacity: 0.6;
+}
+.thesis-quote.bottom {
+  transform: rotate(180deg);
+  margin-top: auto;
+}
+.thesis-text {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+  margin: 8px 0;
+}
+.thesis-text .em { color: var(--amber); }
+.thesis-sub {
+  font-size: 10px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  max-width: 90%;
+  margin-top: 4px;
+}
+
+/* ====================================================
+   CARD 8 — WATCHLIST
+   ==================================================== */
+.watchlist {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+.watch-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  transition: background 0.3s ease;
+  cursor: default;
+}
+.watch-item:hover {
+  background: rgba(212,168,83,0.06);
+}
+.watch-num {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold);
+  transition: background 0.3s, color 0.3s;
+}
+.watch-item:hover .watch-num {
+  background: var(--gold);
+  color: var(--bg);
+}
+.watch-text {
+  font-size: 11px;
+  color: var(--text);
+  line-height: 1.3;
+}
+.watch-text .sig { color: var(--gold); font-weight: 500; }
+.watch-text .sub { display: block; font-size: 9px; color: var(--text-dim); margin-top: 1px; }
+.footer-note {
+  margin-top: auto;
+  font-size: 8px;
+  color: var(--text-dim);
+  text-align: center;
+  line-height: 1.4;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+/* ====================================================
+   NAVIGATION ARROWS
+   ==================================================== */
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(19,27,47,0.85);
+  backdrop-filter: blur(8px);
+  color: var(--text-mid);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  z-index: 10;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.arrow:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(19,27,47,0.95);
+  box-shadow: 0 0 20px var(--gold-dim);
+}
+.arrow:active {
+  transform: translateY(-50%) scale(0.92);
+}
+.arrow-left { left: 16px; }
+.arrow-right { right: 16px; }
+.arrow.hidden { opacity: 0; pointer-events: none; }
+
+/* ====================================================
+   NAVIGATION DOTS
+   ==================================================== */
+.nav-dots {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 10;
+  padding: 4px 10px;
+  background: rgba(6,10,20,0.7);
+  backdrop-filter: blur(6px);
+  border-radius: 12px;
+}
+.nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border: none;
+  outline: none;
+  padding: 0;
+  flex-shrink: 0;
+}
+.nav-dot.active {
+  width: 28px;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold-glow);
+}
+.nav-dot:hover:not(.active) {
+  background: rgba(255,255,255,0.4);
+}
+
+/* ====================================================
+   RESPONSIVE
+   ==================================================== */
+@media (max-width: 820px) {
+  :root {
+    --card-w: min(320px, 78vw);
+    --card-h: calc(min(320px, 78vw) * 4 / 3);
+    --gap: 20px;
+  }
+  .arrow { width: 34px; height: 34px; font-size: 16px; }
+  .arrow-left { left: 8px; }
+  .arrow-right { right: 8px; }
+  .card { padding: 20px; }
+  .index-value { font-size: 17px; }
+  .thesis-text { font-size: 15px; }
+}
+@media (max-width: 480px) {
+  :root {
+    --card-w: min(280px, 82vw);
+    --card-h: calc(min(280px, 82vw) * 4 / 3);
+    --gap: 14px;
+  }
+  .arrow { width: 30px; height: 30px; font-size: 14px; }
+  .arrow-left { left: 4px; }
+  .arrow-right { right: 4px; }
+  .card { padding: 16px; border-radius: 12px; }
+  .card-title { font-size: 13px; }
+  .index-value { font-size: 15px; }
+  .index-name { font-size: 10px; }
+  .index-change { font-size: 11px; }
+  .data-value { font-size: 13px; }
+  .thesis-text { font-size: 13px; }
+  .nav-dots { bottom: 14px; gap: 4px; padding: 3px 8px; }
+  .nav-dot { width: 6px; height: 6px; }
+  .nav-dot.active { width: 20px; }
+  .flow-item .val { font-size: 10px; }
+  .sector-change { font-size: 12px; }
+}
+
+/* ====================================================
+   UTILITIES
+   ==================================================== */
+.flex-1 { flex: 1; }
+.text-center { text-align: center; }
+.mt-auto { margin-top: auto; }
+.mb-2 { margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<div class="carousel-container" id="carouselContainer">
+
+  <!-- LEFT ARROW -->
+  <button class="arrow arrow-left" id="arrowLeft" aria-label="上一张">&#8249;</button>
+
+  <!-- TRACK -->
+  <div class="carousel-track" id="carouselTrack">
+
+    <!-- ====== CARD 1: 大盘总览 ====== -->
+    <div class="card active" data-index="0">
+      <div class="card-header">
+        <div class="card-title">&#128202; 大盘总览<br><span class="gold">极致分化</span> · 科技局部行情</div>
+        <div class="card-date">2026.06.04 周四</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag">结构性行情</span>
+        <span class="tag tag-red">科技主线</span>
+        <span class="tag tag-amber">存量博弈</span>
+      </div>
+      <div class="card-body">
+        <div class="dashboard-grid">
+          <div class="index-card">
+            <div class="index-name">上证指数</div>
+            <div class="index-value">4057.78</div>
+            <div class="index-change down">-0.64%</div>
+          </div>
+          <div class="index-card">
+            <div class="index-name">深证成指</div>
+            <div class="index-value">15661.57</div>
+            <div class="index-change down">-0.27%</div>
+          </div>
+          <div class="index-card">
+            <div class="index-name">创业板指</div>
+            <div class="index-value">4088.88</div>
+            <div class="index-change down">-0.83%</div>
+          </div>
+          <div class="index-card">
+            <div class="index-name">科创50</div>
+            <div class="index-value">1738.06</div>
+            <div class="index-change up">+0.83%</div>
+          </div>
+        </div>
+        <div class="qualitative-line">全市场超 <strong>4,100只</strong> 个股下跌 · 电子逆势吸金 <strong>535亿</strong></div>
+      </div>
+    </div>
+
+    <!-- ====== CARD 2: 市场数据 ====== -->
+    <div class="card" data-index="1">
+      <div class="card-header">
+        <div class="card-title">&#128201; 市场数据</div>
+        <div class="card-date">缩量普跌</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag tag-amber">存量博弈</span>
+        <span class="tag">地量 2.75万亿</span>
+      </div>
+      <div class="card-body">
+        <div class="data-list">
+          <div class="data-row">
+            <span class="data-label">两市成交额</span>
+            <span class="data-value gold">27,577亿 <span class="sub-info">缩量 3,726亿</span></span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">上涨家数</span>
+            <span class="data-value red">1,344 <span class="sub-info">仅占 24.6%</span></span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">下跌家数</span>
+            <span class="data-value green">4,121 <span class="sub-info">占比 75.4%</span></span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">涨停 / 跌停</span>
+            <span class="data-value"><span class="red">91</span> / <span class="green">34</span> <span class="sub-info">含ST 11只</span></span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">北向资金</span>
+            <span class="data-value red">+12.59亿 <span class="sub-info">龙虎榜口径</span></span>
+          </div>
+        </div>
+        <div class="sentiment-section">
+          <div class="sentiment-label">
+            <span>市场情绪</span>
+            <span><span style="color:var(--red)">&#9650; 24.6%</span> &nbsp; <span style="color:var(--green)">&#9660; 75.4%</span></span>
+          </div>
+          <div class="sentiment-bar">
+            <div class="up-seg" style="width:24.6%"></div>
+            <div class="down-seg" style="width:75.4%"></div>
+          </div>
+          <div class="sentiment-meta">
+            <span><span class="dot red"></span>封板率 73.39%</span>
+            <span><span class="dot gold"></span>连板 10只</span>
+            <span><span class="dot green"></span>涨跌比 1:3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== CARD 3: 领涨 TOP 5 ====== -->
+    <div class="card" data-index="2">
+      <div class="card-header">
+        <div class="card-title">&#128293; <span class="gold">领涨</span> TOP 5</div>
+        <span style="width:8px;height:8px;background:var(--red);border-radius:50%;display:inline-block;flex-shrink:0;margin-top:4px;"></span>
+      </div>
+      <div class="card-tags">
+        <span class="tag tag-red">电子 +2.26%</span>
+        <span class="tag tag-red">AI算力主线</span>
+      </div>
+      <div class="card-body">
+        <div class="sector-list">
+          <div class="sector-item">
+            <div class="sector-top">
+              <span class="sector-name">电子</span>
+              <span class="sector-change up">+2.26%</span>
+            </div>
+            <div class="sector-bar-wrap"><div class="sector-bar-fill up" style="width:100%"></div></div>
+            <div class="sector-desc">COMPUTEX AI Agent · DeepSeek融资500亿 · MSCI纳入</div>
+          </div>
+          <div class="sector-item">
+            <div class="sector-top">
+              <span class="sector-name">煤炭</span>
+              <span class="sector-change up">+1.18%</span>
+            </div>
+            <div class="sector-bar-wrap"><div class="sector-bar-fill up" style="width:52.2%"></div></div>
+            <div class="sector-desc">兖矿164亿收购催化 · 高股息防御</div>
+          </div>
+          <div class="sector-item">
+            <div class="sector-top">
+              <span class="sector-name">机械设备</span>
+              <span class="sector-change up">+1.10%</span>
+            </div>
+            <div class="sector-bar-wrap"><div class="sector-bar-fill up" style="width:48.7%"></div></div>
+            <div class="sector-desc">PCB钻针 · 半导体扩产溢出效应</div>
+          </div>
+          <div class="sector-item">
+            <div class="sector-top">
+              <span class="sector-name">国防军工</span>
+              <span class="sector-change up">+0.13%</span>
+            </div>
+            <div class="sector-bar-wrap"><div class="sector-bar-fill up" style="width:5.8%"></div></div>
+            <div class="sector-desc">中船系活跃 · 国企改革重组预期</div>
+          </div>
+          <div class="sector-item">
+            <div class="sector-top">
+              <span class="sector-name">通信</span>
+              <span class="sector-change up">+0.07%</span>
+            </div>
+            <div class="sector-bar-wrap"><div class="sector-bar-fill up" style="width:3.1%"></div></div>
+            <div class="sector-desc">光通信订单饱满 · MSCI/富时调仓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== CARD 4: 领跌 TOP 5 ====== -->
+    <div class="card" data-index="3">
+      <div class="card-header">
+        <div class="card-title">&#10052;&#65039; <span style="color:var(--green)">领跌</span> TOP 5</div>
+        <span style="width:8px;height:8px;background:var(--green);border-radius:50%;display:inline-block;flex-shrink:0;margin-top:4px;"></span>
+      </div>
+      <div class="card-tags">
+        <span class="tag tag-green">综合 -3.20%</span>
+        <span class="tag tag-green">周期承压</span>
+      </div>
+      <div class="card-body">
+        <div class="sector-list">
+          <div class="sector-item">
+            <div class="sector-top">
+              <span class="sector-name">综合</span>
+              <span class="sector-change down">-3.20%</span>
+            </div>
+            <div class="sector-bar-wrap"><div class="sector-bar-fill down" style="width:100%"></div></div>
+            <div class="sector-desc">弱势市场边缘板块遭流动性挤出</div>
+          </div>
+          <div class="sector-item">
+            <div class="sector-top">
+              <span class="sector-name">有色金属</span>
+              <span class="sector-change down">-2.84%</span>
+            </div>
+            <div class="sector-bar-wrap"><div class="sector-bar-fill down" style="width:88.8%"></div></div>
+            <div class="sector-desc">中国铝业-9.24% · OECD下调GDP预期</div>
+          </div>
+          <div class="sector-item">
+            <div class="sector-top">
+              <span class="sector-name">商贸零售</span>
+              <span class="sector-change down">-2.41%</span>
+            </div>
+            <div class="sector-bar-wrap"><div class="sector-bar-fill down" style="width:75.3%"></div></div>
+            <div class="sector-desc">消费复苏节奏不及预期</div>
+          </div>
+          <div class="sector-item">
+            <div class="sector-top">
+              <span class="sector-name">农林牧渔</span>
+              <span class="sector-change down">-2.35%</span>
+            </div>
+            <div class="sector-bar-wrap"><div class="sector-bar-fill down" style="width:73.4%"></div></div>
+            <div class="sector-desc">猪周期预期走弱</div>
+          </div>
+          <div class="sector-item">
+            <div class="sector-top">
+              <span class="sector-name">电力设备</span>
+              <span class="sector-change down">-1.96%</span>
+            </div>
+            <div class="sector-bar-wrap"><div class="sector-bar-fill down" style="width:61.3%"></div></div>
+            <div class="sector-desc">宁德时代-32.73亿 · 机构系统性减仓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== CARD 5: 资金流向 ====== -->
+    <div class="card" data-index="4">
+      <div class="card-header">
+        <div class="card-title">&#128176; 资金流向</div>
+        <div class="card-date">科技吸金 · 冰火两重天</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag tag-red">电子 +535亿</span>
+        <span class="tag tag-green">电力设备 -187亿</span>
+      </div>
+      <div class="card-body">
+        <div class="flow-grid">
+          <div>
+            <div class="flow-col-title inflow">主力净流入 TOP</div>
+            <div class="flow-item"><span class="name">电子</span><span class="val red">+535亿</span></div>
+            <div class="flow-item"><span class="name">机械设备</span><span class="val red">+96亿</span></div>
+            <div class="flow-item"><span class="name">汽车</span><span class="val red">+30亿+</span></div>
+          </div>
+          <div>
+            <div class="flow-col-title outflow">主力净流出 TOP</div>
+            <div class="flow-item"><span class="name">电力设备</span><span class="val green">-186.99亿</span></div>
+            <div class="flow-item"><span class="name">有色金属</span><span class="val green">-116.23亿</span></div>
+            <div class="flow-item"><span class="name">计算机</span><span class="val green">-59.63亿</span></div>
+          </div>
+        </div>
+        <div class="flow-central">
+          <div class="flow-central-title">&diams; 北向资金 &diams;</div>
+          <div class="flow-central-row"><span class="l">龙虎榜净买入</span><span class="r gold">+12.59亿</span></div>
+          <div class="flow-central-row"><span class="l">深股通</span><span class="r red">+15.31亿</span></div>
+          <div class="flow-central-row"><span class="l">沪股通</span><span class="r green">-2.72亿</span></div>
+          <div class="flow-central-row" style="margin-top:2px;border-top:1px solid rgba(212,168,83,0.12);padding-top:2px;">
+            <span class="l">买入最多</span><span class="r" style="font-size:10px;">京东方A +6.54亿</span>
+          </div>
+        </div>
+        <div class="warning-bar">
+          <strong>&#9888;&#65039; 关键矛盾：</strong>科技吸金 535亿 vs 全市场超 4,100只个股下跌，极致分化不可持续
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== CARD 6: 盘面聚焦 ====== -->
+    <div class="card" data-index="5">
+      <div class="card-header">
+        <div class="card-title">&#127942; 盘面聚焦</div>
+        <div class="card-date">龙头 · 异动 · 风险</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag tag-red">东山精密 45.56亿</span>
+        <span class="tag tag-amber">德明利出货</span>
+      </div>
+      <div class="card-body">
+        <div class="spotlight-list">
+          <div class="spot-item leader">
+            <div class="spot-label">&#9650; 龙头标杆</div>
+            <div class="spot-main">
+              <span class="highlight">东山精密</span> 涨停 · 4家机构买入 45.56亿
+            </div>
+            <div class="spot-sub">PCB/MLCC龙头 · 富时中国A50新纳入</div>
+          </div>
+          <div class="spot-item flash">
+            <div class="spot-label">&#9889; 激烈异动</div>
+            <div class="spot-main">
+              <span class="highlight">联讯仪器</span> 突破2000元 · 本世纪第二只两千元股
+            </div>
+            <div class="spot-sub">德明利涨停板机构净卖出2.85亿 &#8594; 高位分歧</div>
+          </div>
+          <div class="spot-item danger">
+            <div class="spot-label">&#9660; 追高风险</div>
+            <div class="spot-main">
+              普跌 <span class="highlight">4,121只</span> · 电力设备净流出 <span class="highlight">186.99亿</span>
+            </div>
+            <div class="spot-sub">科技高位分化 · 亨通光电-21亿 / 新易盛-18亿</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== CARD 7: 核心逻辑 ====== -->
+    <div class="card" data-index="6">
+      <div class="card-header">
+        <div class="card-title">&#128273; 核心逻辑</div>
+      </div>
+      <div class="card-body thesis-wrap">
+        <div class="thesis-quote">&ldquo;</div>
+        <div class="thesis-text">
+          当前市场处于<br>
+          &#123; <span class="em">结构牛</span> &#125;<br>
+          而非 &#123; <span class="em">全面牛</span> &#125;
+        </div>
+        <div class="thesis-sub">
+          电子板块主力净流入 535亿 占全市场绝大多数<br>
+          存量资金高度集中科技方向
+        </div>
+        <div class="thesis-quote bottom">&ldquo;</div>
+      </div>
+    </div>
+
+    <!-- ====== CARD 8: 明日盯盘 ====== -->
+    <div class="card" data-index="7">
+      <div class="card-header">
+        <div class="card-title">&#9203; 明日盯盘</div>
+        <div class="card-date">2026.06.05 周五</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag tag-red">科技主线延续?</span>
+        <span class="tag tag-amber">量能观测</span>
+      </div>
+      <div class="card-body">
+        <div class="watchlist">
+          <div class="watch-item">
+            <div class="watch-num">1</div>
+            <div class="watch-text">
+              <span class="sig">东山精密</span> 竞价表现
+              <span class="sub">高开 &gt; 3% 为强势延续信号</span>
+            </div>
+          </div>
+          <div class="watch-item">
+            <div class="watch-num">2</div>
+            <div class="watch-text">
+              <span class="sig">科创50</span> 开盘方向
+              <span class="sub">高开高走 &#8594; 科技线强势 · 低开破5日线 &#8594; 谨慎</span>
+            </div>
+          </div>
+          <div class="watch-item">
+            <div class="watch-num">3</div>
+            <div class="watch-text">
+              <span class="sig">北向资金</span> 前30分钟流向
+              <span class="sub">净买入 &gt; 10亿 偏多 · 净卖出 &gt; 5亿 偏空</span>
+            </div>
+          </div>
+          <div class="watch-item">
+            <div class="watch-num">4</div>
+            <div class="watch-text">
+              <span class="sig">成交额</span> 变化
+              <span class="sub">较今日 2.75万亿：放大则回暖 · 继续缩量则谨慎</span>
+            </div>
+          </div>
+          <div class="watch-item">
+            <div class="watch-num">5</div>
+            <div class="watch-text">
+              <span class="sig">中国铝业</span> 是否止跌
+              <span class="sub">周期板块企稳信号 · 游资抄底逻辑验证</span>
+            </div>
+          </div>
+        </div>
+        <div class="footer-note">
+          数据来源：东方财富Choice / 同花顺iFinD / Wind &nbsp;|&nbsp; 本卡不构成投资建议
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT ARROW -->
+  <button class="arrow arrow-right" id="arrowRight" aria-label="下一张">&#8250;</button>
+
+  <!-- DOTS -->
+  <div class="nav-dots" id="navDots"></div>
+
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const track = document.getElementById('carouselTrack');
+  const dotsContainer = document.getElementById('navDots');
+  const arrowLeft = document.getElementById('arrowLeft');
+  const arrowRight = document.getElementById('arrowRight');
+  const container = document.getElementById('carouselContainer');
+  const cards = track.querySelectorAll('.card');
+  const totalCards = cards.length;
+
+  let currentIndex = 0;
+  let autoplayTimer = null;
+  let isPaused = false;
+  let isScrolling = false;
+  let isTransitioning = false;
+
+  // ============================
+  // CREATE DOTS
+  // ============================
+  for (let i = 0; i < totalCards; i++) {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('data-index', i);
+    dot.setAttribute('aria-label', '跳转到第 ' + (i + 1) + ' 张卡片');
+    dot.addEventListener('click', function() {
+      goToCard(parseInt(this.getAttribute('data-index')));
+    });
+    dotsContainer.appendChild(dot);
+  }
+  const dots = dotsContainer.querySelectorAll('.nav-dot');
+
+  // ============================
+  // SET TRACK PADDING TO CENTER FIRST/LAST CARDS
+  // ============================
+  function setTrackPadding() {
+    const cardW = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--card-w'));
+    const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap'));
+    const vw = container.clientWidth;
+    const pad = Math.max(0, (vw - cardW) / 2);
+    track.style.paddingLeft = pad + 'px';
+    track.style.paddingRight = pad + 'px';
+  }
+  setTrackPadding();
+  window.addEventListener('resize', setTrackPadding);
+
+  // ============================
+  // UPDATE ACTIVE CARD
+  // ============================
+  function updateActiveCard() {
+    const trackRect = track.getBoundingClientRect();
+    const trackCenter = trackRect.left + trackRect.width / 2;
+
+    let closestIdx = 0;
+    let closestDist = Infinity;
+
+    cards.forEach(function(card, idx) {
+      const rect = card.getBoundingClientRect();
+      const cardCenter = rect.left + rect.width / 2;
+      const dist = Math.abs(cardCenter - trackCenter);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = idx;
+      }
+    });
+
+    if (closestIdx !== currentIndex) {
+      currentIndex = closestIdx;
+      updateUI();
+    }
+  }
+
+  // ============================
+  // UPDATE UI (dots + active class + arrows)
+  // ============================
+  function updateUI() {
+    // cards
+    cards.forEach(function(card, idx) {
+      card.classList.toggle('active', idx === currentIndex);
+    });
+
+    // dots
+    dots.forEach(function(dot, idx) {
+      dot.classList.toggle('active', idx === currentIndex);
+    });
+
+    // arrows
+    arrowLeft.classList.toggle('hidden', currentIndex === 0);
+    arrowRight.classList.toggle('hidden', currentIndex === totalCards - 1);
+  }
+
+  // ============================
+  // NAVIGATION
+  // ============================
+  function goToCard(index) {
+    if (isTransitioning) return;
+    if (index < 0 || index >= totalCards) return;
+    if (index === currentIndex) return;
+
+    isTransitioning = true;
+    currentIndex = index;
+    updateUI();
+
+    const card = cards[index];
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+    // Reset autoplay on manual navigation
+    resetAutoplay();
+
+    setTimeout(function() {
+      isTransitioning = false;
+    }, 500);
+  }
+
+  function goNext() {
+    if (currentIndex < totalCards - 1) goToCard(currentIndex + 1);
+  }
+
+  function goPrev() {
+    if (currentIndex > 0) goToCard(currentIndex - 1);
+  }
+
+  // Arrow click handlers
+  arrowLeft.addEventListener('click', goPrev);
+  arrowRight.addEventListener('click', goNext);
+
+  // ============================
+  // SCROLL EVENT (update active card)
+  // ============================
+  let scrollRAF = null;
+  track.addEventListener('scroll', function() {
+    if (scrollRAF) return;
+    scrollRAF = requestAnimationFrame(function() {
+      scrollRAF = null;
+      updateActiveCard();
+      resetAutoplay();
+    });
+  });
+
+  // ============================
+  // KEYBOARD NAVIGATION
+  // ============================
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goPrev();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goNext();
+    }
+  });
+
+  // ============================
+  // TOUCH / POINTER HANDLING
+  // ============================
+  let touchStartX = 0;
+  let touchStartY = 0;
+  track.addEventListener('touchstart', function(e) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    pauseAutoplay();
+  }, { passive: true });
+
+  track.addEventListener('touchend', function(e) {
+    resumeAutoplay();
+  }, { passive: true });
+
+  // ============================
+  // AUTOPLAY
+  // ============================
+  function startAutoplay() {
+    stopAutoplay();
+    autoplayTimer = setInterval(function() {
+      if (!isPaused) {
+        if (currentIndex < totalCards - 1) {
+          goToCard(currentIndex + 1);
+        } else {
+          goToCard(0);
+        }
+      }
+    }, 5000);
+  }
+
+  function stopAutoplay() {
+    if (autoplayTimer) {
+      clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    }
+  }
+
+  function resetAutoplay() {
+    if (!isPaused) { startAutoplay(); }
+  }
+
+  function pauseAutoplay() {
+    isPaused = true;
+    stopAutoplay();
+  }
+
+  function resumeAutoplay() {
+    isPaused = false;
+    startAutoplay();
+  }
+
+  // Hover pause
+  container.addEventListener('mouseenter', pauseAutoplay);
+  container.addEventListener('mouseleave', resumeAutoplay);
+
+  // Visibility change: pause when tab hidden
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) { stopAutoplay(); } else { if (!isPaused) startAutoplay(); }
+  });
+
+  // ============================
+  // INIT
+  // ============================
+  updateUI();
+  startAutoplay();
+
+  // Sync active card after load (in case scroll position changed)
+  setTimeout(updateActiveCard, 100);
+
+})();
+</script>
+
+</body>
+</html>

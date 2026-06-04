@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A股每日行情复盘 · Market Chronicle</title>
+  <meta name="description" content="每日 A 股行情速览 — 大盘指数、板块轮动、资金流向、核心复盘逻辑，结构化的市场快照。">
+  <meta property="og:title" content="A股每日行情复盘 · Market Chronicle">
+  <meta property="og:description" content="每日 A 股行情速览 — 大盘指数、板块轮动、资金流向、核心复盘逻辑">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://daily-trading-review.vercel.app/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23d4a853'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='700' fill='%23070b15' font-family='monospace'>M</text></svg>">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+
+  <!-- ===== SITE HEADER ===== -->
+  <header class="site-header">
+    <a href="/" class="site-brand">
+      <span class="brand-icon">M</span>
+      <span>
+        <span>市场纪事</span>
+        <span class="brand-sub">MARKET CHRONICLE</span>
+      </span>
+    </a>
+    <div class="header-right">
+      <span class="header-date-indicator" id="headerDateIndicator">加载中...</span>
+    </div>
+  </header>
+
+  <!-- ===== LANDING PAGE ===== -->
+  <main class="landing">
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1 class="hero-title">
+        A股 <span class="gold">每日行情</span> 复盘
+      </h1>
+      <p class="hero-sub">
+        大盘指数 · 板块轮动 · 资金流向 · 情绪温度 · 核心逻辑
+        <br>结构化的每日市场快照，助你快速掌握盘面脉络
+      </p>
+      <div class="hero-meta" id="heroMeta">
+        <span class="stat">已复盘 <span class="stat-num" id="totalDays">--</span> 天</span>
+        <span class="stat">·</span>
+        <span class="stat">最新 <span class="stat-num" id="latestDate">--</span></span>
+      </div>
+    </section>
+
+    <!-- Latest Preview -->
+    <section class="latest-preview" id="latestPreviewSection">
+      <!-- populated by JS -->
+    </section>
+
+    <!-- Date Timeline -->
+    <section class="date-timeline" id="dateTimeline">
+      <div class="timeline-header">
+        <h2>复盘记录</h2>
+        <span class="count" id="timelineCount">-- 天</span>
+      </div>
+      <div class="timeline-list" id="timelineList">
+        <!-- populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <p>
+      <span class="footer-brand">市场纪事 Market Chronicle</span> &nbsp;·&nbsp;
+      数据来源：东方财富Choice / 同花顺iFinD / Wind
+      <br>
+      不构成投资建议 · 市场有风险，投资需谨慎 &nbsp;·&nbsp; &copy; 2026
+    </p>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script>
+  (function() {
+    'use strict';
+
+    const els = {
+      totalDays: document.getElementById('totalDays'),
+      latestDate: document.getElementById('latestDate'),
+      latestPreview: document.getElementById('latestPreviewSection'),
+      timelineList: document.getElementById('timelineList'),
+      timelineCount: document.getElementById('timelineCount'),
+      headerDateIndicator: document.getElementById('headerDateIndicator'),
+    };
+
+    // --- Format helpers ---
+    function formatDisplayDate(slug) {
+      const [y, m, d] = slug.split('-');
+      return `${y}.${m}.${d}`;
+    }
+
+    function formatChange(value) {
+      const prefix = value >= 0 ? '+' : '';
+      const cls = value >= 0 ? 'up' : 'down';
+      return `<span class="${cls}">${prefix}${value.toFixed(2)}%</span>`;
+    }
+
+    // --- Render ---
+    async function render() {
+      let index;
+      try {
+        index = await MARKET_DATA.fetchIndex();
+      } catch (err) {
+        console.error('Failed to load index:', err);
+        return;
+      }
+
+      if (!index || !index.dates || index.dates.length === 0) return;
+
+      const dates = index.dates;
+      const total = dates.length;
+      const latest = dates[0];
+      const latestSlug = latest.slug;
+
+      // Meta
+      if (els.totalDays) els.totalDays.textContent = total;
+      if (els.latestDate) els.latestDate.textContent = formatDisplayDate(latestSlug);
+      if (els.headerDateIndicator) els.headerDateIndicator.textContent = '共 ' + total + ' 天';
+      if (els.timelineCount) els.timelineCount.textContent = total + ' 天';
+
+      // Latest preview card
+      if (els.latestPreview) {
+        els.latestPreview.innerHTML = `
+          <a href="review.html?date=${latestSlug}" class="latest-card-link">
+            <div class="latest-card">
+              <span class="latest-badge">最新复盘</span>
+              <div class="lc-date">${formatDisplayDate(latestSlug)} ${latest.weekdayLabel}</div>
+              <div class="lc-title">${latest.title}</div>
+              <div class="lc-desc">${latest.description}</div>
+              <div class="lc-indices">
+                ${Object.entries(latest.indices).map(([name, idx]) => `
+                  <span class="lc-index">
+                    <span class="lc-name">${name}</span>
+                    <span class="lc-val">${idx.value}</span>
+                    ${formatChange(idx.change)}
+                  </span>
+                `).join('')}
+              </div>
+              <div class="lc-arrow">→</div>
+            </div>
+          </a>`;
+      }
+
+      // Timeline list
+      if (els.timelineList) {
+        els.timelineList.innerHTML = dates.map((d, i) => {
+          const displayDate = formatDisplayDate(d.slug);
+          const isLatest = i === 0;
+          return `
+            <a href="review.html?date=${d.slug}" class="timeline-item">
+              <div class="ti-date-col">
+                <span class="ti-date-num">${d.slug.split('-')[2]}</span>
+                <span class="ti-date-weekday">${d.weekdayLabel}</span>
+              </div>
+              <div class="ti-divider"></div>
+              <div class="ti-content">
+                <div class="ti-title">${d.title}</div>
+                <div class="ti-desc">${d.description}</div>
+                <div class="ti-tags">
+                  ${d.tags ? d.tags.slice(0, 3).map(t => `<span class="minitag">${t}</span>`).join('') : ''}
+                  ${isLatest ? '<span class="minitag" style="background:rgba(212,168,83,0.15);color:var(--gold);">最新</span>' : ''}
+                </div>
+                <div class="ti-indices">
+                  ${Object.entries(d.indices).map(([name, idx]) => `
+                    <span class="${idx.change >= 0 ? 'up' : 'down'}">${name} ${idx.value}</span>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="ti-chevron">→</div>
+            </a>
+          `;
+        }).join('');
+      }
+    }
+
+    render();
+  })();
+  </script>
+</body>
+</html>

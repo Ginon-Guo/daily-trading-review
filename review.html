@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A股行情复盘 · Market Chronicle</title>
+  <meta name="description" content="A股每日行情复盘 — 大盘、板块、资金、情绪、盯盘">
+  <meta property="og:title" content="A股行情复盘 · Market Chronicle">
+  <meta property="og:description" content="A股每日行情复盘 — 大盘指数、板块轮动、资金流向、核心逻辑">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://daily-trading-review.vercel.app/review.html">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23d4a853'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='700' fill='%23070b15' font-family='monospace'>M</text></svg>">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    /* ============================================================
+       REVIEW PAGE — Specific styles
+       ============================================================ */
+
+    /* Loading state */
+    .loading-state {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      padding: 60px 24px;
+      display: none;
+    }
+
+    .loading-spinner {
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--border-subtle);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    /* Error state */
+    .error-state {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      padding: 60px 24px;
+      display: none;
+    }
+
+    .error-icon {
+      font-size: 40px;
+      opacity: 0.3;
+    }
+
+    .error-msg {
+      font-size: 14px;
+      color: var(--text-mid);
+    }
+
+    .error-retry {
+      padding: 8px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-dim);
+      background: transparent;
+      color: var(--gold);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: var(--font-sans);
+    }
+
+    .error-retry:hover {
+      background: var(--gold-dim);
+    }
+
+    /* Review section */
+    .review-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      display: none;
+    }
+
+    /* Empty state when no date param */
+    .no-date-state {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--text-dim);
+    }
+
+    .no-date-state a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    .no-date-state a:hover {
+      text-decoration: underline;
+    }
+
+    /* Card label top-right (keep from existing design) */
+    .card .card-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .card .card-label-tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--text-faint);
+      letter-spacing: 1px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== SITE HEADER ===== -->
+  <header class="site-header">
+    <a href="/" class="site-brand">
+      <span class="brand-icon">M</span>
+      <span>
+        <span>市场纪事</span>
+        <span class="brand-sub">MARKET CHRONICLE</span>
+      </span>
+    </a>
+    <div class="header-right">
+      <span class="header-date-indicator" id="headerDateIndicator">加载中...</span>
+      <a href="/" class="header-link">← 首页</a>
+    </div>
+  </header>
+
+  <!-- ===== REVIEW PAGE ===== -->
+  <div class="review-page">
+
+    <!-- Date Navigation Bar -->
+    <nav class="date-nav">
+      <a class="date-nav-btn" id="dateNavPrev" href="#" aria-label="前一天">← 前一天</a>
+
+      <div class="date-nav-center">
+        <span class="date-nav-current" id="dateNavCurrent">----.--.--</span>
+        <span class="date-nav-weekday" id="dateNavWeekday">---</span>
+        <span class="date-nav-title" id="dateNavTitle"></span>
+      </div>
+
+      <a class="date-nav-btn" id="dateNavNext" href="#" aria-label="后一天">后一天 →</a>
+
+      <div class="date-selector-wrapper">
+        <button class="date-selector-toggle" id="dateSelectorToggle" aria-label="选择日期">📅</button>
+        <div class="date-dropdown" id="dateDropdown">
+          <div class="date-dropdown-list" id="dateDropdownList"></div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Loading State -->
+    <div class="loading-state" id="loadingIndicator">
+      <div class="loading-spinner"></div>
+      <span class="loading-text">加载行情数据中...</span>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-state" id="errorIndicator">
+      <div class="error-icon">📊</div>
+      <div class="error-msg">未能加载行情数据</div>
+      <button class="error-retry" onclick="location.reload()">重新加载</button>
+    </div>
+
+    <!-- No Date State -->
+    <div class="no-date-state" id="noDateState" style="display:flex;">
+      <span>请选择一个复盘日期</span>
+      <a href="/">← 返回首页</a>
+    </div>
+
+    <!-- Review Content -->
+    <div class="review-section" id="reviewSection">
+      <div id="reviewContainer"></div>
+    </div>
+
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <p>
+      <span class="footer-brand">市场纪事 Market Chronicle</span> &nbsp;·&nbsp;
+      数据来源：东方财富Choice / 同花顺iFinD / Wind
+      <br>
+      不构成投资建议 · 市场有风险，投资需谨慎 &nbsp;·&nbsp; &copy; 2026
+    </p>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/carousel.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
