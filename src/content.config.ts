@@ -196,8 +196,11 @@ const dailyCards = defineCollection({
 });
 
 /* ============================================================
-   dailyReport：详细报告（长文）
+   dailyReport：详细报告（长文，11 模块）
    ============================================================ */
+
+/** 情绪周期档位：冰点 → 修复 → 发酵 → 高潮 → 分歧 → 退潮 → 混沌 */
+const cycleStage = z.enum(['冰点', '修复', '发酵', '高潮', '分歧', '退潮', '混沌']);
 
 const dailyReport = defineCollection({
   loader: glob({
@@ -208,11 +211,54 @@ const dailyReport = defineCollection({
   schema: z.object({
     date: isoDate,
     status: status.default('draft'),
-    title: z.string().max(40),
-    summary: z.string().max(100),
-    deck: z.string().max(160).optional(),
+    title: z.string().max(60),
+    summary: z.string().max(120),
+    deck: z.string().max(200).optional(),
     tags: z.array(z.string().max(10)).max(6).default([]),
-    keyPoints: z.array(z.string().max(60)).min(3).max(5),
+
+    /** 交易日性质，一句话定性（如「11月收官日 · 政策底确认后的第二根放量长阳」） */
+    session: z.string().max(80).optional(),
+    /** 报告视角，页面正文顶部展示 */
+    perspective: z.string().max(40).default('职业交易员（量化 + 机构投研）'),
+    /** 数据口径说明，冲突口径在此集中披露 */
+    dataNote: z.string().max(240).optional(),
+
+    /** full = 11 模块完整版；brief = 五章精简版（历史内容） */
+    structure: z.enum(['full', 'brief']).default('full'),
+
+    /** 3 秒速览：3~5 条 */
+    keyPoints: z.array(z.string().max(70)).min(3).max(5),
+
+    /** 情绪周期定位，驱动首页与速览区的标签 */
+    cycle: z
+      .object({
+        stage: cycleStage,
+        day: z.number().int().min(1).max(60).optional(),
+        note: z.string().max(40).optional(),
+      })
+      .optional(),
+
+    /** 仓位框架结论 */
+    stance: z
+      .object({
+        position: z.string().max(10),
+        cash: z.string().max(10).optional(),
+        level: z.enum(['aggressive', 'neutral', 'defensive']).default('neutral'),
+      })
+      .optional(),
+
+    /** 次日情景推演，概率合计必须 100（由 check-content 校验） */
+    scenarios: z
+      .array(
+        z.object({
+          name: z.string().max(24),
+          probability: z.number().int().min(0).max(100),
+          trigger: z.string().max(80).optional(),
+        })
+      )
+      .max(4)
+      .optional(),
+
     author: z.string().max(20).default('市场纪事'),
     publishedAt: isoDateTime.optional(),
     updatedAt: isoDateTime.optional(),

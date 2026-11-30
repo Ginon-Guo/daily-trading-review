@@ -12,6 +12,7 @@
     "shot": "node scripts/shot.mjs"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/sitemap": "^3.7.6",
     "astro": "^7.4.1"
   }

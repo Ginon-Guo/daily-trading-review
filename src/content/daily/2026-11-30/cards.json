@@ -1,0 +1,162 @@
+{
+  "date": "2026-11-30",
+  "status": "published",
+  "title": "2026-11-30 复盘速览",
+  "summary": "宽度爆炸、高度坍塌：226 家涨停，5 板封顶",
+  "tags": ["政策底", "国产算力", "周期换防"],
+  "sources": ["财联社", "证券时报·数据宝", "东方财富", "Wind"],
+  "publishedAt": "2026-11-30T20:30:00+08:00",
+  "cards": [
+    {
+      "slot": 1,
+      "id": "dashboard",
+      "type": "dashboard",
+      "title": "指数",
+      "subtitle": "单极驱动",
+      "tags": [{ "text": "科技领涨", "type": "up" }],
+      "indices": [
+        { "name": "上证指数", "value": 3674.49, "changePct": 1.89 },
+        { "name": "深证成指", "value": 11153.74, "changePct": 3.14 },
+        { "name": "创业板指", "value": 2542.18, "changePct": 4.02 },
+        { "name": "科创50", "value": 1422.0, "changePct": 5.63 }
+      ],
+      "summary": "涨幅从沪深300的 +1.26% 一路抬到科创100的 +8.25%，市值越小、科技含量越高弹性越大"
+    },
+    {
+      "slot": 2,
+      "id": "market",
+      "type": "market",
+      "title": "量能与宽度",
+      "subtitle": "连续两日破 2 万亿",
+      "tags": [{ "text": "放量", "type": "up" }],
+      "turnover": { "value": 23237, "change": 3239 },
+      "advancers": 4958,
+      "decliners": 525,
+      "limitUp": 226,
+      "limitDown": 0,
+      "northbound": { "value": 127.62, "note": "第三方测算" },
+      "extras": [
+        { "label": "封板率", "value": "87%", "tone": "up" },
+        { "label": "连板股", "value": "146 只", "tone": "gold" },
+        { "label": "连板高度", "value": "5 板", "tone": "muted" }
+      ]
+    },
+    {
+      "slot": 3,
+      "id": "sectors-up",
+      "type": "sectors",
+      "title": "领涨板块",
+      "subtitle": "国产算力与半导体设备",
+      "direction": "up",
+      "items": [
+        { "name": "科创半导体材料", "changePct": 10.43, "note": "SEMI 预计 2026 全球 WFE +23.1%" },
+        { "name": "光刻机", "changePct": 8.37, "note": "国产替代 + 零部件订单验证" },
+        { "name": "半导体设备", "changePct": 8.13, "note": "测试设备价值量抬升" },
+        { "name": "存储芯片", "changePct": 7.6, "note": "三星海力士涨价 + 长鑫扩产" },
+        { "name": "先进封装", "changePct": 7.1, "note": "12-01 EPTC 大会催化" }
+      ]
+    },
+    {
+      "slot": 4,
+      "id": "sectors-down",
+      "type": "sectors",
+      "title": "领跌板块",
+      "subtitle": "红利防御系统性失血",
+      "direction": "down",
+      "items": [
+        { "name": "银行", "changePct": -1.25, "note": "浦发、交行逆势跌超 2%" },
+        { "name": "电信服务", "changePct": -0.9, "note": "中国移动跌超 2%" },
+        { "name": "公路铁路", "changePct": -0.6, "note": "红利防御属性弱化" },
+        { "name": "煤炭开采", "changePct": -0.55, "note": "PMI 购进价格暴跌 7.3pct" },
+        { "name": "石油石化", "changePct": -0.27, "note": "原油高位回落" }
+      ]
+    },
+    {
+      "slot": 5,
+      "id": "flow",
+      "type": "flow",
+      "title": "资金流向",
+      "subtitle": "连续第 3 日净流入",
+      "inflow": [
+        { "name": "电子", "amount": 191.25 },
+        { "name": "机械设备", "amount": 85.31 },
+        { "name": "传媒", "amount": 24.89 },
+        { "name": "计算机", "amount": 22.77 },
+        { "name": "汽车", "amount": 22.36 }
+      ],
+      "outflow": [
+        { "name": "银行", "amount": -27.0 },
+        { "name": "公用事业", "amount": -12.0 },
+        { "name": "煤炭", "amount": -4.74 },
+        { "name": "食品饮料", "amount": -2.29 },
+        { "name": "综合", "amount": -0.54 }
+      ],
+      "northbound": {
+        "rows": [
+          { "label": "主力净流入", "value": "+476.28 亿", "tone": "up" },
+          { "label": "科创板", "value": "+123.45 亿", "tone": "up" },
+          { "label": "北向测算", "value": "+127.62 亿", "tone": "muted" }
+        ]
+      },
+      "warning": "光模块三中军天量成交却合计净流出 30.8 亿，红盘派发"
+    },
+    {
+      "slot": 6,
+      "id": "spotlight",
+      "type": "spotlight",
+      "title": "焦点个股",
+      "subtitle": "合力与分歧",
+      "items": [
+        {
+          "kind": "leader",
+          "label": "三方合力",
+          "title": "常山北明",
+          "note": "封单 17.81 亿全场第一，换手仅 0.5%"
+        },
+        {
+          "kind": "leader",
+          "label": "高度担当",
+          "title": "证通电子",
+          "note": "4 板独苗，昇腾链最高连板"
+        },
+        {
+          "kind": "risk",
+          "label": "涨停被砸",
+          "title": "精测电子",
+          "note": "20cm 涨停，机构净卖 1.83 亿"
+        },
+        {
+          "kind": "flash",
+          "label": "严重异动",
+          "title": "卡莱特",
+          "note": "算力租赁人气核心，明日分歧压力最大"
+        }
+      ]
+    },
+    {
+      "slot": 7,
+      "id": "thesis",
+      "type": "thesis",
+      "title": "一句话",
+      "subtitle": "核心判断",
+      "headline": "这是一轮「资金够、共识不够」的主升初期。",
+      "note": "钱不缺，缺的是敢做高度的信心——赚扩散的钱容易，赚连板的钱危险。"
+    },
+    {
+      "slot": 8,
+      "id": "watchlist",
+      "type": "watchlist",
+      "title": "明日验证",
+      "subtitle": "先看数据再定仓位",
+      "forDate": "2026-12-01",
+      "items": [
+        { "text": "涨停家数 >200 家 / <150 家", "note": "权重最高" },
+        { "text": "连板晋级率 >50% / <35%", "note": "分歧是否释放" },
+        { "text": "成交额 >2.3 万亿 / <2.1 万亿", "note": "量能台阶" },
+        { "text": "科创50 站稳 1422，跌破 1400 预警", "note": "60 日线" },
+        { "text": "光模块中军资金是否转净流入", "note": "红线信号" }
+      ],
+      "footer": "6 成仓位、4 成现金；躲开红盘出货与 2 进 3 淘汰赛"
+    }
+  ]
+}

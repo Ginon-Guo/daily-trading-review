@@ -7,7 +7,31 @@ import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 const ROOT = 'src/content';
-const REQUIRED_SECTIONS = ['盘面综述', '板块与资金', '个股与情绪', '明日策略', '风险提示'];
+
+/**
+ * 日报正文结构：11 个模块（对应「职业交易员复盘」模板）
+ * 顺序即模板顺序，校验时按此顺序比对「出现过的章节」是否单调递增。
+ */
+const FULL_SECTIONS = [
+  '市场整体概览',
+  '热度板块',
+  '资金流向',
+  '市场情绪与技术',
+  '个股亮点与风险',
+  '宏观与政策',
+  '市场情绪周期判断',
+  '机构与游资',
+  '龙头股票挖掘',
+  '次日开盘',
+  '核心结论与操作建议',
+];
+
+/** 条件章节：有对应数据才写，缺失不算错（宏观数据、龙虎榜不是每天都有价值） */
+const OPTIONAL_SECTIONS = new Set(['宏观与政策', '机构与游资']);
+
+/** 精简版（历史内容）：五章模板 */
+const BRIEF_SECTIONS = ['盘面综述', '板块与资金', '个股与情绪', '明日策略', '风险提示'];
+
 const FORBIDDEN = [
   '建议买入',
   '建议卖出',
@@ -90,17 +114,72 @@ for (const date of dailyDirs) {
     }
     if (data.date !== date) err(`[daily/${date}/report.md] date 字段是 ${data.date}，与目录名不一致`);
 
+    const structure = data.structure === 'brief' ? 'brief' : 'full';
     const headings = [...body.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1].trim());
-    const missing = REQUIRED_SECTIONS.filter((s) => !headings.some((h) => h.includes(s)));
-    if (missing.length) {
-      err(`[daily/${date}/report.md] 缺少固定章节：${missing.join('、')}`);
-    }
-    const order = REQUIRED_SECTIONS.map((s) => headings.findIndex((h) => h.includes(s)));
-    const ordered = order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1]));
-    if (!ordered) warn(`[daily/${date}/report.md] 章节顺序与模板不一致`);
 
-    const words = cjkCount(body);
-    if (words < 800) warn(`[daily/${date}/report.md] 正文仅 ${words} 字，「详细报告」偏短`);
+    if (structure === 'brief') {
+      const missing = BRIEF_SECTIONS.filter((s) => !headings.some((h) => h.includes(s)));
+      if (missing.length) err(`[daily/${date}/report.md] 精简版缺少章节：${missing.join('、')}`);
+      const order = BRIEF_SECTIONS.map((s) => headings.findIndex((h) => h.includes(s)));
+      if (!order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1]))) {
+        warn(`[daily/${date}/report.md] 章节顺序与模板不一致`);
+      }
+      const words = cjkCount(body);
+      if (words < 800) warn(`[daily/${date}/report.md] 正文仅 ${words} 字，精简版也偏短`);
+    } else {
+      /* ---------- 完整版：11 模块 ---------- */
+      const required = FULL_SECTIONS.filter((s) => !OPTIONAL_SECTIONS.has(s));
+      const missing = required.filter((s) => !headings.some((h) => h.includes(s)));
+      if (missing.length) {
+        err(`[daily/${date}/report.md] 缺少必需章节：${missing.join('、')}`);
+      }
+
+      // 顺序：按模板顺序取实际位置，必须单调递增
+      const positions = FULL_SECTIONS.map((s) => ({
+        name: s,
+        at: headings.findIndex((h) => h.includes(s)),
+      })).filter((x) => x.at >= 0);
+      for (let i = 1; i < positions.length; i += 1) {
+        if (positions[i].at < positions[i - 1].at) {
+          err(
+            `[daily/${date}/report.md] 章节顺序错乱：「${positions[i].name}」应排在「${positions[i - 1].name}」之后`
+          );
+          break;
+        }
+      }
+
+      // 一级标题必须带中文序号，TOC 与正文才有编号感（附录不计入）
+      const appendix = /^(数据来源|免责声明|口径冲突)/;
+      const mainHeadings = headings.filter((h) => !appendix.test(h));
+      const numbered = mainHeadings.filter((h) => /^[一二三四五六七八九十]+、/.test(h)).length;
+      if (numbered > 0 && numbered !== mainHeadings.length) {
+        warn(`[daily/${date}/report.md] 章节编号不统一（${numbered}/${mainHeadings.length} 带序号）`);
+      }
+
+      const words = cjkCount(body);
+      if (words < 4000) {
+        warn(`[daily/${date}/report.md] 正文 ${words} 字，完整版建议 4000 字以上`);
+      }
+
+      const tables = (body.match(/^\|.+\|\s*$/gm) ?? []).length;
+      if (tables < 40) info(`[daily/${date}/report.md] 表格行数 ${tables}，完整版数据密度偏低`);
+
+      const subs = (body.match(/^###\s+/gm) ?? []).length;
+      if (subs < required.length) {
+        warn(`[daily/${date}/report.md] 小节数 ${subs} 少于章节数，结构可能没展开`);
+      }
+
+      // 结构化字段：缺失只提醒，不阻断
+      if (!data.cycle?.stage) warn(`[daily/${date}/report.md] 未填写 cycle.stage（情绪周期定位）`);
+      if (!data.stance?.position) warn(`[daily/${date}/report.md] 未填写 stance.position（仓位结论）`);
+
+      if (Array.isArray(data.scenarios) && data.scenarios.length) {
+        const sum = data.scenarios.reduce((a, s) => a + (s.probability ?? 0), 0);
+        if (sum !== 100) {
+          err(`[daily/${date}/report.md] scenarios 概率合计 ${sum}，必须等于 100`);
+        }
+      }
+    }
 
     if (!hasCards) warn(`[daily/${date}] 有报告无卡片，快简版是分享主力，建议补发`);
   }

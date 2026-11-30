@@ -2,9 +2,14 @@
 interface Props {
   points: string[];
   cardsHref?: string;
-  minutes?: number;
+  cycle?: { stage: string; day?: number; note?: string };
+  stance?: { position: string; cash?: string; level?: string };
+  scenarios?: { name: string; probability: number; trigger?: string }[];
 }
-const { points, cardsHref } = Astro.props;
+const { points, cardsHref, cycle, stance, scenarios } = Astro.props;
+
+const hasMeta = Boolean(cycle || stance);
+const hasScenarios = Boolean(scenarios && scenarios.length);
 ---
 
 <section class="quick-facts" aria-label="速览">
@@ -12,7 +17,46 @@ const { points, cardsHref } = Astro.props;
     <span class="quick-facts__title">3 秒速览</span>
     {cardsHref && <a class="btn btn--ghost" href={cardsHref}>卡片版 <span class="btn__arrow">→</span></a>}
   </div>
+
+  {
+    hasMeta && (
+      <div class="qf-chips">
+        {cycle && (
+          <span class:list={['qf-chip', `qf-chip--${cycle.stage === '退潮' ? 'warn' : 'gold'}`]}>
+            <i>周期</i>
+            {cycle.stage}
+            {cycle.day ? ` · 第 ${cycle.day} 日` : ''}
+          </span>
+        )}
+        {stance && (
+          <span class:list={['qf-chip', `qf-chip--${stance.level ?? 'neutral'}`]}>
+            <i>仓位</i>
+            {stance.position}
+            {stance.cash ? ` · 现金 ${stance.cash}` : ''}
+          </span>
+        )}
+      </div>
+    )
+  }
+
   <ul>
     {points.map((p) => <li>{p}</li>)}
   </ul>
+
+  {
+    hasScenarios && (
+      <div class="qf-scen">
+        <div class="qf-scen__lab">次日情景</div>
+        {scenarios!.map((s) => (
+          <div class="qf-scen__row" title={s.trigger}>
+            <span class="qf-scen__name">{s.name}</span>
+            <span class="qf-scen__track">
+              <span class="qf-scen__fill" style={`width:${Math.max(s.probability, 3)}%`} />
+            </span>
+            <span class="qf-scen__pct">{s.probability}%</span>
+          </div>
+        ))}
+      </div>
+    )
+  }
 </section>

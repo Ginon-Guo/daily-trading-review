@@ -1258,7 +1258,7 @@ Vercel 无大陆节点，散户用户可能首屏 1s+。缓解顺序：
 
 | # | 决策 | 落地方式 |
 |---|---|---|
-| 1 | 详细报告**章节固定** 5 段：盘面综述 / 板块与资金 / 个股与情绪 / 明日策略 / 风险提示 | `scripts/check-content.mjs` 的 REQUIRED_SECTIONS 校验，缺章或乱序即 error/warn |
+| 1 | 详细报告**结构固定**：v1.2 为 5 章精简版；v1.3 起改为 **11 模块完整版**（市场整体概览 / 热度板块 / 资金流向 / 情绪与技术 / 个股亮点与风险 / 宏观与政策 / 情绪周期判断 / 机构与游资 / 龙头挖掘 / 次日推演 / 核心结论）。其中「宏观与政策」「机构与游资」为条件章节，有数据才写 | `scripts/check-content.mjs` 按 `structure` 字段分流校验：`full` 要求 9 个必需章节按序出现，`brief` 走旧的 5 章规则；缺章或乱序即 error/warn |
 | 2 | 周末内容 **周日一篇覆盖周末** | `briefing.kind = weekend`，`coverage.from/to` 覆盖周六与周日，校验日期必须是周日 |
 | 3 | 月报**含个股维度** | `monthly.stocks: { gainers, losers, hot }`，页面渲染涨跌两榜 + 高频异动；文案固定标注"不构成推荐" |
 | 4 | 旧 HTML **直接清掉，不做归档** | `TradingInfos/`、`data/`、`index.html`、`review.html`、`404.html` 已删除；旧数据仅经 `migrate-legacy.mjs` 转成新格式 |
@@ -1270,5 +1270,14 @@ Vercel 无大陆节点，散户用户可能首屏 1s+。缓解顺序：
 - `briefing` / `monthly` 的列表页（`/briefing`、`/monthly`）v1.1 未列，已补上，否则导航无处可去。
 - 旧数据里 `2026-06-03` 的「涨跌家数」是合并写法、成交额用「万亿」、北向是区间值，迁移脚本做了归一化（取区间下界 + 备注）。
 - 现有两天只有卡片没有长文，因此 `/daily/2026-06-03` 正好跑通"报告缺失回落卡片视图"的降级路径。
+
+**v1.3 结构升级（对齐实际产出的复盘报告）**
+
+- 日报正文从 5 章精简版升级为 **11 模块完整版**，对应约 1.2 万字、40 张表的职业交易员复盘模板。
+- frontmatter 新增 `session`（交易日性质）/ `perspective`（报告视角）/ `dataNote`（数据口径）/ `structure`（full·brief）/ `cycle`（情绪周期定位）/ `stance`（仓位结论）/ `scenarios`（次日情景，概率合计必须 100）。报告页据此在顶部渲染「周期 · 仓位」标签与情景概率条，不必再从正文里解析。
+- 正文增强放在构建期：rehype 插件把 `<table>` 包进 `.table-wrap` 横向滚动容器，并给 `**+1.89%**` 这类强调加 `num-up` / `num-down`，按红涨绿跌渲染。
+- **Astro 7 的坑**：`markdown.rehypePlugins` 已弃用且不生效，插件必须通过 `markdown.processor = unified({...})` 传入，并显式安装 `@astrojs/markdown-remark`。
+- 历史内容（`2026-06-04`）标 `structure: brief`，继续走 5 章校验，不强行改写旧稿。
+- 附录章节（数据来源说明、免责声明）不计入目录，也不参与"章节编号"校验。
 
 下一步：确认布局后 `npm run build` → 推送到 main → Vercel 首次部署。

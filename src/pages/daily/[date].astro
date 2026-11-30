@@ -27,11 +27,24 @@ const summary = report?.data.summary ?? cards?.data.summary ?? '';
 const deck = (report?.data as any)?.deck ?? '';
 const tags = (report?.data.tags ?? cards?.data.tags ?? []) as string[];
 
+// 完整版新增字段：交易日性质 / 报告视角 / 数据口径 / 周期 / 仓位 / 情景
+const rdata = report?.data as any;
+const session = rdata?.session as string | undefined;
+const perspective = rdata?.perspective as string | undefined;
+const dataNote = rdata?.dataNote as string | undefined;
+const cycle = rdata?.cycle as { stage: string; day?: number; note?: string } | undefined;
+const stance = rdata?.stance as { position: string; cash?: string; level?: string } | undefined;
+const scenarios = rdata?.scenarios as
+  | { name: string; probability: number; trigger?: string }[]
+  | undefined;
+
 const rendered = report ? await render(report) : null;
 const Content = rendered?.Content;
 const body = report?.body ?? '';
 const minutes = readingMinutes(body);
-const toc = (rendered?.headings ?? []).filter((h) => h.depth === 2);
+// 目录只放正文章节；附录（数据来源、免责声明）不占目录位
+const APPENDIX = /^(数据来源|免责声明)/;
+const toc = (rendered?.headings ?? []).filter((h) => h.depth === 2 && !APPENDIX.test(h.text));
 
 const jsonLd = report
   ? reportJsonLd({
@@ -73,6 +86,7 @@ const jsonLd = report
                 <span class="muted">· 详细报告</span>
               </div>
               <h1>{title}</h1>
+              {session && <p class="entry-head__session">{session}</p>}
               {deck && <p class="entry-head__deck">{deck}</p>}
               <div class="entry-meta">
                 <span>{report.data.author}</span>
@@ -80,13 +94,24 @@ const jsonLd = report
                 <span>{fmtDateCN(day.date)}</span>
                 <span class="sep" />
                 <span>约 {minutes} 分钟 · {countWords(body)} 字</span>
+                {perspective && (
+                  <>
+                    <span class="sep" />
+                    <span class="muted">{perspective}</span>
+                  </>
+                )}
               </div>
             </header>
 
             <QuickFacts
               points={report.data.keyPoints}
               cardsHref={cards ? `/daily/${day.date}/cards` : undefined}
+              cycle={cycle}
+              stance={stance}
+              scenarios={scenarios}
             />
+
+            {dataNote && <div class="data-note"><b>数据口径</b>{dataNote}</div>}
 
             <div class="prose">
               {Content && <Content />}

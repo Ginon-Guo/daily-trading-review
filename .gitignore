@@ -6,3 +6,5 @@ dist*/
 .DS_Store
 *.log
 shots/
+.tmp-*
+.shot30.mjs
