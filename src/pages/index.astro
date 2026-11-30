@@ -1,0 +1,131 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryList from '../components/EntryList.astro';
+import { listDays, listBriefings, listMonthly, timeline } from '../lib/entries';
+import { fmtDateDot, fmtNum, fmtPct, weekdayCN, dirClass } from '../lib/format';
+import { SITE } from '../lib/seo';
+
+const latest = (await listDays())[0] ?? null;
+const days = await listDays();
+const briefings = await listBriefings();
+const monthlies = await listMonthly();
+
+const kindOf = (d: { report: unknown; cards: unknown }) =>
+  d.report ? 'report' : 'cards';
+
+const dash =
+  (latest?.cards?.data.cards as any[] | undefined)?.find((c) => c.type === 'dashboard') ?? null;
+const indices = (dash?.indices ?? []) as { name: string; value: number; changePct: number }[];
+
+const latestTitle = latest?.report?.data.title ?? latest?.cards?.data.title ?? '';
+const latestSummary = latest?.report?.data.summary ?? latest?.cards?.data.summary ?? '';
+const latestDeck = (latest?.report?.data as any)?.deck ?? latestSummary;
+const latestTags = latest?.report?.data.tags ?? latest?.cards?.data.tags ?? [];
+
+const feed = [
+  ...days.map((d) => ({
+    kind: 'daily' as const,
+    date: d.date,
+    title: d.report?.data.title ?? d.cards!.data.title,
+    summary: d.report?.data.summary ?? d.cards!.data.summary,
+    tags: (d.report?.data.tags ?? d.cards!.data.tags) as string[],
+    href: `/daily/${d.date}`,
+    hasReport: Boolean(d.report),
+    hasCards: Boolean(d.cards),
+  })),
+  ...briefings.map((b) => ({
+    kind: 'briefing' as const,
+    date: b.data.date,
+    title: b.data.title,
+    summary: b.data.summary,
+    tags: b.data.tags as string[],
+    href: `/briefing/${b.id}`,
+  })),
+  ...monthlies.map((m) => ({
+    kind: 'monthly' as const,
+    date: `${m.data.month}-01`,
+    title: m.data.title,
+    summary: m.data.summary,
+    tags: m.data.tags as string[],
+    href: `/monthly/${m.data.month}`,
+  })),
+]
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 12);
+
+const counts = {
+  daily: days.length,
+  briefing: briefings.length,
+  monthly: monthlies.length,
+};
+---
+
+<Base title={`${SITE.name} · A 股每日复盘`} description={SITE.desc}>
+  <div class="wrap">
+    {
+      latest && (
+        <section class="hero">
+          <div class="hero__eyebrow">
+            <b>最新</b>
+            <span>{fmtDateDot(latest.date)} · {weekdayCN(latest.date)}</span>
+            <i />
+            <span>{kindOf(latest) === 'report' ? '详细报告' : '卡片速览'}</span>
+          </div>
+
+          <div class="hero__grid">
+            <div>
+              <h1><a href={`/daily/${latest.date}`}>{latestTitle}</a></h1>
+              <p class="hero__deck">{latestDeck}</p>
+
+              <div class="hero__actions">
+                {latest.report ? (
+                  <a class="btn btn--primary" href={`/daily/${latest.date}`}>
+                    读详细报告 <span class="btn__arrow">→</span>
+                  </a>
+                ) : (
+                  <a class="btn btn--primary" href={`/daily/${latest.date}`}>
+                    看今日复盘 <span class="btn__arrow">→</span>
+                  </a>
+                )}
+                {latest.cards && (
+                  <a class="btn" href={`/daily/${latest.date}/cards`}>
+                    8 张卡片速览 <span class="btn__arrow">→</span>
+                  </a>
+                )}
+              </div>
+
+              {latestTags.length > 0 && (
+                <div class="tagrow">
+                  {latestTags.map((t: string) => <span class="tag">{t}</span>)}
+                </div>
+              )}
+            </div>
+
+            {indices.length > 0 && (
+              <aside class="index-board">
+                {indices.map((i) => (
+                  <div class="index-board__row">
+                    <span class="index-board__name">{i.name}</span>
+                    <span class="index-board__val">{fmtNum(i.value)}</span>
+                    <span class={`index-board__chg ${dirClass(i.changePct)}`}>{fmtPct(i.changePct)}</span>
+                  </div>
+                ))}
+              </aside>
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    <div class="section-head">
+      <h2>最近发布</h2>
+      <span>日报 {counts.daily} · 周末 {counts.briefing} · 月报 {counts.monthly}</span>
+    </div>
+
+    <EntryList items={feed} />
+
+    <p style="text-align:center;padding:36px 0 0">
+      <a class="btn btn--ghost" href="/archive">查看全部归档 <span class="btn__arrow">→</span></a>
+    </p>
+  </div>
+</Base>

@@ -1,0 +1,18 @@
+---
+interface Props {
+  points: string[];
+  cardsHref?: string;
+  minutes?: number;
+}
+const { points, cardsHref } = Astro.props;
+---
+
+<section class="quick-facts" aria-label="速览">
+  <div class="quick-facts__head">
+    <span class="quick-facts__title">3 秒速览</span>
+    {cardsHref && <a class="btn btn--ghost" href={cardsHref}>卡片版 <span class="btn__arrow">→</span></a>}
+  </div>
+  <ul>
+    {points.map((p) => <li>{p}</li>)}
+  </ul>
+</section>

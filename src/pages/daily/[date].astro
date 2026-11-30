@@ -1,0 +1,179 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CardDeck from '../../components/CardDeck.astro';
+import QuickFacts from '../../components/QuickFacts.astro';
+import { listDays, neighbours, type DayBundle } from '../../lib/entries';
+import { fmtDateDot, fmtDateCN, weekdayCN, countWords, readingMinutes } from '../../lib/format';
+import { reportJsonLd, SITE } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const days = await listDays();
+  return days.map((day) => ({ params: { date: day.date }, props: { day } }));
+}
+
+interface Props {
+  day: DayBundle;
+}
+const { day } = Astro.props;
+const { prev, next } = await neighbours(day.date);
+
+const report = day.report;
+const cards = day.cards;
+const view: 'report' | 'fallback' = report ? 'report' : 'fallback';
+
+const title = report?.data.title ?? cards?.data.title ?? '';
+const summary = report?.data.summary ?? cards?.data.summary ?? '';
+const deck = (report?.data as any)?.deck ?? '';
+const tags = (report?.data.tags ?? cards?.data.tags ?? []) as string[];
+
+const rendered = report ? await render(report) : null;
+const Content = rendered?.Content;
+const body = report?.body ?? '';
+const minutes = readingMinutes(body);
+const toc = (rendered?.headings ?? []).filter((h) => h.depth === 2);
+
+const jsonLd = report
+  ? reportJsonLd({
+      headline: title,
+      description: summary,
+      datePublished: report.data.publishedAt ?? `${day.date}T20:30:00+08:00`,
+      url: `${SITE.url}/daily/${day.date}`,
+    })
+  : undefined;
+---
+
+<Base
+  title={title}
+  description={summary}
+  canonical={`${SITE.url}/daily/${day.date}`}
+  ogType="article"
+  publishedTime={report?.data.publishedAt}
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <nav class="crumbs">
+      <a href="/">首页</a>
+      <i>/</i>
+      <a href="/archive">归档</a>
+      <i>/</i>
+      <span>{fmtDateDot(day.date)}</span>
+    </nav>
+  </div>
+
+  {
+    view === 'report' && report && rendered ? (
+      <div class="wrap">
+        <div class="report">
+          <article>
+            <header class="entry-head">
+              <div class="entry-head__kick">
+                <span class="dot" />
+                <span>{fmtDateDot(day.date)} · {weekdayCN(day.date)}</span>
+                <span class="muted">· 详细报告</span>
+              </div>
+              <h1>{title}</h1>
+              {deck && <p class="entry-head__deck">{deck}</p>}
+              <div class="entry-meta">
+                <span>{report.data.author}</span>
+                <span class="sep" />
+                <span>{fmtDateCN(day.date)}</span>
+                <span class="sep" />
+                <span>约 {minutes} 分钟 · {countWords(body)} 字</span>
+              </div>
+            </header>
+
+            <QuickFacts
+              points={report.data.keyPoints}
+              cardsHref={cards ? `/daily/${day.date}/cards` : undefined}
+            />
+
+            <div class="prose">
+              {Content && <Content />}
+            </div>
+
+            {cards && (
+              <div class="to-cards">
+                <div>
+                  <div class="to-cards__t">太长不看？8 张卡片讲完今天</div>
+                  <div class="to-cards__d">同样的数据，压缩成一屏可滑完的结论卡</div>
+                </div>
+                <a class="btn btn--primary" href={`/daily/${day.date}/cards`}>
+                  卡片速览 <span class="btn__arrow">→</span>
+                </a>
+              </div>
+            )}
+
+            <nav class="pager">
+              {prev ? (
+                <a href={`/daily/${prev.date}`}>
+                  <div class="pager__lab">前一日</div>
+                  <div class="pager__t">{fmtDateDot(prev.date)} · {prev.report?.data.title ?? prev.cards?.data.title}</div>
+                </a>
+              ) : (
+                <span />
+              )}
+              {next ? (
+                <a class="next" href={`/daily/${next.date}`}>
+                  <div class="pager__lab">后一日</div>
+                  <div class="pager__t">{fmtDateDot(next.date)} · {next.report?.data.title ?? next.cards?.data.title}</div>
+                </a>
+              ) : (
+                <a class="next" href="/archive">
+                  <div class="pager__lab">归档</div>
+                  <div class="pager__t">按年月浏览全部复盘</div>
+                </a>
+              )}
+            </nav>
+          </article>
+
+          <aside class="toc" aria-label="目录">
+            <div class="toc__t">目录</div>
+            {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+          </aside>
+        </div>
+      </div>
+    ) : (
+      <>
+        <div class="wrap">
+          <div class="entry-head">
+            <div class="entry-head__kick">
+              <span class="dot" />
+              <span>{fmtDateDot(day.date)} · {weekdayCN(day.date)}</span>
+              <span class="muted">· 卡片速览</span>
+            </div>
+            <h1>{title}</h1>
+          </div>
+
+          <div class="notice">
+            <b>详细报告撰写中</b>
+            <span>今天的复盘已先以卡片形式发布。完整长文稍后补充，数据本身已是终稿。</span>
+          </div>
+        </div>
+
+        {cards && <CardDeck cards={cards.data.cards as any[]} />}
+
+        <div class="wrap">
+          <nav class="pager">
+            {prev ? (
+              <a href={`/daily/${prev.date}`}>
+                <div class="pager__lab">前一日</div>
+                <div class="pager__t">{fmtDateDot(prev.date)} · {prev.report?.data.title ?? prev.cards?.data.title}</div>
+              </a>
+            ) : (
+              <span />
+            )}
+            {next ? (
+              <a class="next" href={`/daily/${next.date}`}>
+                <div class="pager__lab">后一日</div>
+                <div class="pager__t">{fmtDateDot(next.date)} · {next.report?.data.title ?? next.cards?.data.title}</div>
+              </a>
+            ) : (
+              <span />
+            )}
+          </nav>
+        </div>
+      </>
+    )
+  }
+</Base>

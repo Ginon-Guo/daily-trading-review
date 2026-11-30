@@ -1,0 +1,120 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { listBriefings } from '../../lib/entries';
+import { fmtDateDot, fmtDateCN, weekdayCN, readingMinutes } from '../../lib/format';
+import { articleJsonLd, SITE } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const list = await listBriefings();
+  return list.map((entry) => ({ params: { date: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const b = entry.data;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+const minutes = readingMinutes(entry.body ?? '');
+
+const kindLabel = { weekend: '周末要闻', holiday: '假日要闻', premarket: '盘前简报' }[b.kind];
+const impactLabel = { bullish: '偏多', bearish: '偏空', neutral: '中性' };
+const impactClass = { bullish: 'bull', bearish: 'bear', neutral: 'neu' };
+
+const jsonLd = articleJsonLd({
+  headline: b.title,
+  description: b.summary,
+  datePublished: b.publishedAt ?? `${b.date}T18:00:00+08:00`,
+  url: `${SITE.url}/briefing/${entry.id}`,
+  section: kindLabel,
+});
+---
+
+<Base
+  title={b.title}
+  description={b.summary}
+  canonical={`${SITE.url}/briefing/${entry.id}`}
+  ogType="article"
+  publishedTime={b.publishedAt}
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <nav class="crumbs">
+      <a href="/">首页</a>
+      <i>/</i>
+      <a href="/briefing">周末要闻</a>
+      <i>/</i>
+      <span>{fmtDateDot(b.date)}</span>
+    </nav>
+
+    <div class="report">
+      <article>
+        <header class="entry-head">
+          <div class="entry-head__kick">
+            <span class="dot" />
+            <span>{kindLabel}</span>
+            <span class="muted">· 覆盖 {fmtDateDot(b.coverage.from)} — {fmtDateDot(b.coverage.to)}</span>
+          </div>
+          <h1>{b.title}</h1>
+          <p class="entry-head__deck">{b.summary}</p>
+          <div class="entry-meta">
+            <span>{fmtDateCN(b.date)} {weekdayCN(b.date)}</span>
+            <span class="sep" />
+            <span>约 {minutes} 分钟</span>
+            <span class="sep" />
+            <span>{b.news.length} 条要闻</span>
+          </div>
+        </header>
+
+        <div class="news-list">
+          {
+            b.news.map((n, i) => (
+              <div class="news">
+                <div class="news__idx">{String(i + 1).padStart(2, '0')}</div>
+                <div>
+                  <div class="news__h">{n.headline}</div>
+                  <div class="news__meta">
+                    <span class={`news__imp ${impactClass[n.impact]}`}>{impactLabel[n.impact]}</span>
+                    {n.source && <span class="news__src">{n.source}</span>}
+                    {n.sectors.map((s) => <span class="news__sec">#{s}</span>)}
+                  </div>
+                  {n.note && <div class="news__note">{n.note}</div>}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          b.watch.length > 0 && (
+            <div class="watchlist-box">
+              <div class="watchlist-box__t">下周关注</div>
+              <ol>
+                {b.watch.map((w) => <li>{w}</li>)}
+              </ol>
+            </div>
+          )
+        }
+
+        <nav class="pager">
+          <a href="/briefing">
+            <div class="pager__lab">全部周末要闻</div>
+            <div class="pager__t">返回列表</div>
+          </a>
+          <a class="next" href="/archive">
+            <div class="pager__lab">归档</div>
+            <div class="pager__t">按年月浏览全部内容</div>
+          </a>
+        </nav>
+      </article>
+
+      <aside class="toc" aria-label="目录">
+        <div class="toc__t">目录</div>
+        {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+      </aside>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,22 @@
+---
+import KCard from '../KCard.astro';
+
+interface Props {
+  card: any;
+}
+const { card } = Astro.props;
+---
+
+<KCard slot={card.slot} title={card.title} subtitle={card.subtitle} tags={card.tags}>
+  <div class="spot">
+    {
+      card.items.map((it: any) => (
+        <div class={`spot__item ${it.kind}`}>
+          <div class="spot__lab">{it.label}</div>
+          <div class="spot__t">{it.title}</div>
+          {it.note && <div class="spot__n">{it.note}</div>}
+        </div>
+      ))
+    }
+  </div>
+</KCard>

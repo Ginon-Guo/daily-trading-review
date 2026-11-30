@@ -1,0 +1,15 @@
+---
+import KCard from '../KCard.astro';
+
+interface Props {
+  card: any;
+}
+const { card } = Astro.props;
+---
+
+<KCard slot={card.slot} title={card.title} tags={card.tags}>
+  <div class="thesis">
+    <div class="thesis__h" set:html={card.headline} />
+    {card.note && <div class="thesis__n" set:html={card.note} />}
+  </div>
+</KCard>

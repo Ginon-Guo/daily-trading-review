@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { listBriefings } from '../../lib/entries';
+import { SITE } from '../../lib/seo';
+
+const list = await listBriefings();
+const items = list.map((b) => ({
+  kind: 'briefing' as const,
+  date: b.data.date,
+  title: b.data.title,
+  summary: b.data.summary,
+  tags: b.data.tags as string[],
+  href: `/briefing/${b.id}`,
+}));
+---
+
+<Base title="周末要闻" description="周末与假期的市场资讯汇总，每个周日一篇覆盖全周">
+  <div class="wrap">
+    <section class="page-head">
+      <div class="page-head__label">Weekend Briefing</div>
+      <h1>周末要闻</h1>
+      <p>周日一篇，覆盖周六与周日的全部信息：海外市场、政策、产业催化、解禁与下周关注。开盘前 15 分钟能读完。</p>
+    </section>
+
+    {items.length ? <EntryList items={items} /> : <p class="muted" style="padding:40px 0">暂无内容</p>}
+  </div>
+</Base>

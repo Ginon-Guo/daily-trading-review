@@ -1,0 +1,39 @@
+---
+interface Props {
+  slot: number;
+  total?: number;
+  title: string;
+  subtitle?: string;
+  tags?: { text: string; type?: string }[];
+  foot?: string;
+}
+
+const { slot, total = 8, title, subtitle, tags = [], foot } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<article class="kcard" data-card>
+  <header class="kcard__head">
+    <h2 class="kcard__title">
+      {title}
+      {subtitle && <small>{subtitle}</small>}
+    </h2>
+    <span class="kcard__slot">{pad(slot)} / {pad(total)}</span>
+  </header>
+
+  {
+    tags.length > 0 && (
+      <div class="kcard__tags">
+        {tags.map((t) => (
+          <span class={`tag tag--${t.type ?? 'default'}`}>{t.text}</span>
+        ))}
+      </div>
+    )
+  }
+
+  <div class="kcard__body">
+    <slot />
+  </div>
+
+  {foot && <div class="kcard__foot">{foot}</div>}
+</article>

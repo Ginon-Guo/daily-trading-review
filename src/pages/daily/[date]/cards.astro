@@ -1,0 +1,72 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CardDeck from '../../../components/CardDeck.astro';
+import { listDays, neighbours } from '../../../lib/entries';
+import { fmtDateDot, weekdayCN } from '../../../lib/format';
+import { SITE } from '../../../lib/seo';
+
+export async function getStaticPaths() {
+  const days = await listDays();
+  return days.filter((d) => d.cards).map((day) => ({ params: { date: day.date }, props: { day } }));
+}
+
+const { day } = Astro.props;
+const cards = day.cards!;
+const { prev, next } = await neighbours(day.date);
+const hasReport = Boolean(day.report);
+const title = cards.data.title;
+const canonical = hasReport ? `${SITE.url}/daily/${day.date}/cards` : `${SITE.url}/daily/${day.date}`;
+---
+
+<Base
+  title={`${title} · 卡片速览`}
+  description={`${fmtDateDot(day.date)} ${weekdayCN(day.date)} · ${cards.data.summary}`}
+  canonical={canonical}
+  noindex={true}
+>
+  <div class="deck-page">
+    <div class="wrap">
+      <div class="deck-bar">
+        <div class="deck-bar__l">
+          <a class="btn btn--ghost" href={`/daily/${day.date}`}>← 返回</a>
+          <span class="deck-bar__date">{fmtDateDot(day.date)}</span>
+          <span class="deck-bar__w">{weekdayCN(day.date)}</span>
+          <span class="deck-bar__title">{title}</span>
+        </div>
+        <div class="deck-bar__r">
+          {hasReport ? (
+            <a class="btn" href={`/daily/${day.date}`}>读完整报告 <span class="btn__arrow">→</span></a>
+          ) : (
+            <span class="tag">详细报告撰写中</span>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <CardDeck cards={cards.data.cards as any[]} hint="← → 切换 · 手机左右滑动" />
+
+    <div class="wrap">
+      <nav class="pager" style="margin-top:8px">
+        {prev ? (
+          <a href={`/daily/${prev.date}/cards`}>
+            <div class="pager__lab">前一日卡片</div>
+            <div class="pager__t">{fmtDateDot(prev.date)} · {prev.cards?.data.title ?? '—'}</div>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && next.cards ? (
+          <a class="next" href={`/daily/${next.date}/cards`}>
+            <div class="pager__lab">后一日卡片</div>
+            <div class="pager__t">{fmtDateDot(next.date)} · {next.cards.data.title}</div>
+          </a>
+        ) : (
+          <a class="next" href={`/daily/${day.date}`}>
+            <div class="pager__lab">读完整报告</div>
+            <div class="pager__t">回到长文版，含完整推演</div>
+          </a>
+        )}
+      </nav>
+    </div>
+  </div>
+</Base>

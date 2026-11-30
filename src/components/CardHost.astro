@@ -1,0 +1,31 @@
+---
+import CardDashboard from './cards/CardDashboard.astro';
+import CardMarket from './cards/CardMarket.astro';
+import CardSectors from './cards/CardSectors.astro';
+import CardFlow from './cards/CardFlow.astro';
+import CardSpotlight from './cards/CardSpotlight.astro';
+import CardThesis from './cards/CardThesis.astro';
+import CardWatchlist from './cards/CardWatchlist.astro';
+
+interface Props {
+  card: any;
+}
+const { card } = Astro.props;
+
+const map: Record<string, any> = {
+  dashboard: CardDashboard,
+  market: CardMarket,
+  sectors: CardSectors,
+  flow: CardFlow,
+  spotlight: CardSpotlight,
+  thesis: CardThesis,
+  watchlist: CardWatchlist,
+};
+
+const Cmp = map[card.type];
+if (!Cmp) {
+  throw new Error(`未知卡片类型：${card.type}`);
+}
+---
+
+<Cmp card={card} />

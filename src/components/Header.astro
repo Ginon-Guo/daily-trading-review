@@ -1,0 +1,31 @@
+---
+import { SITE } from '../lib/seo';
+
+const path = Astro.url.pathname;
+const items = [
+  { href: '/', label: '首页', match: (p: string) => p === '/' },
+  { href: '/archive', label: '归档', match: (p: string) => p.startsWith('/archive') || p.startsWith('/daily') },
+  { href: '/briefing', label: '周末', match: (p: string) => p.startsWith('/briefing') },
+  { href: '/monthly', label: '月报', match: (p: string) => p.startsWith('/monthly') },
+  { href: '/about', label: '关于', match: (p: string) => p === '/about' },
+];
+---
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="/">
+      <i class="brand__mark"></i>
+      <span class="brand__name">{SITE.name}</span>
+      <span class="brand__en">{SITE.en}</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      {
+        items.map((it) => (
+          <a href={it.href} aria-current={it.match(path) ? 'true' : undefined}>
+            {it.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>

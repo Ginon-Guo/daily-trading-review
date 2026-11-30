@@ -1,0 +1,62 @@
+---
+import { weekdayCN, fmtDateDot } from '../lib/format';
+
+export type ListItem = {
+  kind: 'daily' | 'briefing' | 'monthly';
+  date: string;
+  title: string;
+  summary: string;
+  tags?: string[];
+  href: string;
+  hasReport?: boolean;
+  hasCards?: boolean;
+};
+
+interface Props {
+  items: ListItem[];
+}
+const { items } = Astro.props;
+
+const kindLabel: Record<string, string> = { daily: '日报', briefing: '周末', monthly: '月报' };
+---
+
+<div class="day-list">
+  {
+    items.map((it) => (
+      <article class="day-row">
+        <div class="day-row__date">
+          <div class="day-row__d">{fmtDateDot(it.date)}</div>
+          <div class="day-row__w">
+            {it.kind === 'monthly' ? '月度' : weekdayCN(it.date)}
+            <span class="muted"> · {kindLabel[it.kind]}</span>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="day-row__title">
+            <a href={it.href}>{it.title}</a>
+          </h3>
+          <p class="day-row__sum">{it.summary}</p>
+          {it.tags && it.tags.length > 0 && (
+            <div class="tagrow" style="margin-top:12px">
+              {it.tags.slice(0, 4).map((t) => (
+                <span class="tag">{t}</span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div class="day-row__links">
+          {it.kind === 'daily' ? (
+            <>
+              {it.hasReport ? <a href={it.href}>详细报告 →</a> : <span class="pending">报告撰写中</span>}
+              {it.hasCards ? <a href={`${it.href}/cards`}>卡片速览 →</a> : <span class="pending">暂无卡片</span>}
+            </>
+          ) : (
+            <a href={it.href}>{it.kind === 'monthly' ? '查看月报' : '阅读全文'} →</a>
+          )}
+        </div>
+      </article>
+    ))
+  }
+</div>

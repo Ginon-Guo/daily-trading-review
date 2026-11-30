@@ -1,0 +1,53 @@
+---
+import KCard from '../KCard.astro';
+import { fmtInt } from '../../lib/format';
+
+interface Props {
+  card: any;
+}
+const { card } = Astro.props;
+---
+
+<KCard slot={card.slot} title={card.title} subtitle={card.subtitle} tags={card.tags}>
+  <div class="flow">
+    <div class="flow__col">
+      <div class="flow__h">主力净流入</div>
+      {
+        card.inflow.map((it: any) => (
+          <div class="flow__row">
+            <span>{it.name}</span>
+            <b class="up">+{fmtInt(it.amount)} 亿</b>
+          </div>
+        ))
+      }
+    </div>
+    <div class="flow__col">
+      <div class="flow__h">主力净流出</div>
+      {
+        card.outflow.map((it: any) => (
+          <div class="flow__row">
+            <span>{it.name}</span>
+            <b class="down">{fmtInt(it.amount)} 亿</b>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    card.northbound && (
+      <div class="flow__nb">
+        {card.northbound.rows.map((r: any) => (
+          <div class="datarow">
+            <span class="datarow__l">{r.label}</span>
+            <span class={`datarow__v ${r.tone === 'up' ? 'up' : r.tone === 'down' ? 'down' : r.tone === 'gold' ? 'gold' : ''}`}>
+              {r.value}
+            </span>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  {card.warning && <div class="flow__warn">{card.warning}</div>}
+</KCard>

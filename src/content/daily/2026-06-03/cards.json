@@ -1,0 +1,331 @@
+{
+  "date": "2026-06-03",
+  "status": "published",
+  "title": "冲高回落 · 科技猛攻 · 消费溃退",
+  "summary": "指数全线收红，但超3,700只个股下跌",
+  "tags": [
+    "冰火两重天",
+    "沪指四连阳",
+    "创业板首破4200",
+    "成交3.13万亿"
+  ],
+  "cards": [
+    {
+      "slot": 1,
+      "id": "dashboard",
+      "type": "dashboard",
+      "title": "大盘总览",
+      "subtitle": "冲高回落 · 科技猛攻",
+      "tags": [
+        {
+          "text": "冰火两重天",
+          "type": "default"
+        },
+        {
+          "text": "沪指四连阳",
+          "type": "up"
+        },
+        {
+          "text": "创业板首破4200",
+          "type": "warn"
+        }
+      ],
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": 4083.97,
+          "changePct": 0.22
+        },
+        {
+          "name": "深证成指",
+          "value": 15704.71,
+          "changePct": 0.73
+        },
+        {
+          "name": "创业板指",
+          "value": 4122.99,
+          "changePct": 1.65
+        },
+        {
+          "name": "科创50",
+          "value": 1726.18,
+          "changePct": 2.11
+        }
+      ],
+      "summary": "成交 <strong>3.13万亿</strong> · 连续245日破万亿 · 创业板创历史新高后回落"
+    },
+    {
+      "slot": 2,
+      "id": "market",
+      "type": "market",
+      "title": "市场数据",
+      "subtitle": "放量博弈",
+      "tags": [
+        {
+          "text": "放量 +3373亿",
+          "type": "warn"
+        },
+        {
+          "text": "封板率56.5%",
+          "type": "default"
+        }
+      ],
+      "turnover": {
+        "value": 31300,
+        "change": 3373
+      },
+      "advancers": 1711,
+      "decliners": 3723,
+      "limitUp": 66,
+      "limitDown": 30,
+      "northbound": {
+        "value": 28.72,
+        "note": "区间 28.72~42.68亿"
+      },
+      "extras": [
+        {
+          "label": "封板率",
+          "value": "56.5%",
+          "tone": "up"
+        },
+        {
+          "label": "涨跌比",
+          "value": "0.46",
+          "tone": "gold"
+        },
+        {
+          "label": "连板高度",
+          "value": "7天5板",
+          "tone": "down"
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "id": "sectors-up",
+      "type": "sectors",
+      "title": "领涨 TOP 5",
+      "direction": "up",
+      "tags": [
+        {
+          "text": "通信 +4.78%",
+          "type": "up"
+        },
+        {
+          "text": "光通信爆发",
+          "type": "up"
+        }
+      ],
+      "items": [
+        {
+          "name": "通信",
+          "changePct": 4.78,
+          "note": "光通信/CPO爆发"
+        },
+        {
+          "name": "煤炭",
+          "changePct": 2.55,
+          "note": "郑州煤电涨停"
+        },
+        {
+          "name": "电子",
+          "changePct": 2.3,
+          "note": "通富微电涨停"
+        },
+        {
+          "name": "石油石化",
+          "changePct": 1.59,
+          "note": "能源板块走强"
+        },
+        {
+          "name": "机械设备",
+          "changePct": 0.84,
+          "note": "结构性回暖"
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "id": "sectors-down",
+      "type": "sectors",
+      "title": "领跌 TOP 5",
+      "direction": "down",
+      "tags": [
+        {
+          "text": "综合 -1.82%",
+          "type": "down"
+        },
+        {
+          "text": "消费疲软",
+          "type": "down"
+        }
+      ],
+      "items": [
+        {
+          "name": "综合",
+          "changePct": -1.82,
+          "note": "获利盘出逃"
+        },
+        {
+          "name": "建筑材料",
+          "changePct": -1.69,
+          "note": "地产链承压"
+        },
+        {
+          "name": "交通运输",
+          "changePct": -1.64,
+          "note": "集体回调"
+        },
+        {
+          "name": "食品饮料",
+          "changePct": -1.58,
+          "note": "消费疲软"
+        },
+        {
+          "name": "美容护理",
+          "changePct": -1.56,
+          "note": "资金流出明显"
+        }
+      ]
+    },
+    {
+      "slot": 5,
+      "id": "flow",
+      "type": "flow",
+      "title": "资金流向",
+      "subtitle": "科技吸金 · 电池遭抛售",
+      "tags": [
+        {
+          "text": "半导体 +87亿",
+          "type": "up"
+        },
+        {
+          "text": "电池 -79亿",
+          "type": "down"
+        }
+      ],
+      "inflow": [
+        {
+          "name": "半导体",
+          "amount": 87.18
+        },
+        {
+          "name": "通信设备",
+          "amount": 67.72
+        }
+      ],
+      "outflow": [
+        {
+          "name": "电池",
+          "amount": -79.32
+        },
+        {
+          "name": "计算机",
+          "amount": -30.8
+        }
+      ],
+      "northbound": {
+        "rows": [
+          {
+            "label": "方向判断",
+            "value": "主力净流出 ~140亿",
+            "tone": "gold"
+          },
+          {
+            "label": "北向",
+            "value": "+28.72~42.68亿",
+            "tone": "up"
+          }
+        ]
+      },
+      "warning": "科技吸金 +154.90亿 vs 电池抛售 -79.32亿 · 极致结构性分化"
+    },
+    {
+      "slot": 6,
+      "id": "spotlight",
+      "type": "spotlight",
+      "title": "盘面聚焦",
+      "subtitle": "亮点 · 异动 · 风险",
+      "tags": [
+        {
+          "text": "通富微电涨停",
+          "type": "up"
+        },
+        {
+          "text": "炸板率40%+",
+          "type": "warn"
+        }
+      ],
+      "items": [
+        {
+          "kind": "leader",
+          "label": "龙头标杆",
+          "title": "通富微电 涨停",
+          "note": "龙虎榜总净额 16.22亿 · 深股通+机构+游资三方合力封板"
+        },
+        {
+          "kind": "flash",
+          "label": "激烈异动",
+          "title": "源杰科技 +16.41%",
+          "note": "机构卖出5.02亿 vs 北向买入10.88亿 · 多空激烈分歧"
+        },
+        {
+          "kind": "risk",
+          "label": "追高风险区",
+          "title": "炸板率 > 40%",
+          "note": "封板率86%→56.5% · 30家跌停 · 高标连板：红星发展7天5板"
+        }
+      ]
+    },
+    {
+      "slot": 7,
+      "id": "thesis",
+      "type": "thesis",
+      "title": "核心逻辑",
+      "headline": "科技猛攻 · 消费溃退<br>指数全线收红，但 <em>超3700只个股下跌</em>",
+      "note": "通信/半导体获主力155亿净买入，电池遭79亿净卖出<br>创业板创历史新高后收长上影，封板率暴跌指向情绪退潮"
+    },
+    {
+      "slot": 8,
+      "id": "watchlist",
+      "type": "watchlist",
+      "title": "明日盯盘",
+      "subtitle": "2026.06.04 周四",
+      "tags": [
+        {
+          "text": "上证4050支撑",
+          "type": "warn"
+        },
+        {
+          "text": "量能变化",
+          "type": "default"
+        }
+      ],
+      "forDate": "2026-06-04",
+      "items": [
+        {
+          "text": "上证 4050 支撑位是否有效",
+          "note": "四连阳后的关键防守位"
+        },
+        {
+          "text": "创业板 4100 心理关口得失",
+          "note": "历史新高回落后能否企稳"
+        },
+        {
+          "text": "连板高标晋级",
+          "note": "红星发展 · 节能铁汉"
+        },
+        {
+          "text": "北向资金是否持续净流入",
+          "note": "科技方向加仓持续性"
+        },
+        {
+          "text": "成交量能否维持 2.5万亿以上",
+          "note": "缩量则警惕情绪退潮"
+        }
+      ],
+      "footer": "数据来源：东方财富 · 同花顺 · Wind | 不构成投资建议 · 市场有风险，投资需谨慎"
+    }
+  ],
+  "publishedAt": "2026-06-03T12:30:00.000Z"
+}

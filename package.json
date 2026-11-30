@@ -1,0 +1,18 @@
+{
+  "name": "market-chronicle",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run check && astro build",
+    "check": "node scripts/check-content.mjs",
+    "preview": "astro preview",
+    "migrate": "node scripts/migrate-legacy.mjs",
+    "shot": "node scripts/shot.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "astro": "^7.4.1"
+  }
+}

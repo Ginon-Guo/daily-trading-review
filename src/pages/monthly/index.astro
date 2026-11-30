@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { listMonthly } from '../../lib/entries';
+import { fmtMonthCN } from '../../lib/format';
+import { SITE } from '../../lib/seo';
+
+const list = await listMonthly();
+const items = list.map((m) => ({
+  kind: 'monthly' as const,
+  date: `${m.data.month}-01`,
+  title: m.data.title,
+  summary: m.data.summary,
+  tags: m.data.tags as string[],
+  href: `/monthly/${m.data.month}`,
+}));
+---
+
+<Base title="月度报告" description="每月一次的行情复盘：自动统计 + 结构判断 + 个股榜单">
+  <div class="wrap">
+    <section class="page-head">
+      <div class="page-head__label">Monthly Review</div>
+      <h1>月度报告</h1>
+      <p>统计数字由每日数据自动汇总，观点部分手写。包括指数月度表现、板块累计、个股涨跌榜与下月关注。</p>
+    </section>
+
+    {
+      items.length ? (
+        <EntryList items={items} />
+      ) : (
+        <p class="muted" style="padding:40px 0">暂无月度报告</p>
+      )
+    }
+  </div>
+</Base>

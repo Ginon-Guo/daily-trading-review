@@ -1,0 +1,84 @@
+---
+import KCard from '../KCard.astro';
+import { fmtInt, fmtSigned } from '../../lib/format';
+
+interface Props {
+  card: any;
+}
+const { card } = Astro.props;
+
+const total = card.advancers + card.decliners;
+const upPct = total ? (card.advancers / total) * 100 : 0;
+const downPct = 100 - upPct;
+const chg = card.turnover.change;
+---
+
+<KCard slot={card.slot} title={card.title} subtitle={card.subtitle} tags={card.tags}>
+  <div class="datarows">
+    <div class="datarow">
+      <span class="datarow__l">两市成交额</span>
+      <span class="datarow__v gold">
+        {fmtInt(card.turnover.value)} 亿
+        {chg !== undefined && (
+          <em>{chg < 0 ? '缩量' : '放量'} {fmtInt(Math.abs(chg))} 亿</em>
+        )}
+      </span>
+    </div>
+
+    <div class="datarow">
+      <span class="datarow__l">上涨家数</span>
+      <span class="datarow__v up">
+        {fmtInt(card.advancers)}
+        <em>占比 {upPct.toFixed(1)}%</em>
+      </span>
+    </div>
+
+    <div class="datarow">
+      <span class="datarow__l">下跌家数</span>
+      <span class="datarow__v down">
+        {fmtInt(card.decliners)}
+        <em>占比 {downPct.toFixed(1)}%</em>
+      </span>
+    </div>
+
+    <div class="datarow">
+      <span class="datarow__l">涨停 / 跌停</span>
+      <span class="datarow__v">
+        <span class="up">{card.limitUp}</span>
+        <span class="muted"> / </span>
+        <span class="down">{card.limitDown}</span>
+        {card.limitUpSt !== undefined && <em>含 ST {card.limitUpSt} 只</em>}
+      </span>
+    </div>
+
+    {
+      card.northbound && (
+        <div class="datarow">
+          <span class="datarow__l">北向资金</span>
+          <span class={`datarow__v ${card.northbound.value >= 0 ? 'up' : 'down'}`}>
+            {fmtSigned(card.northbound.value)} 亿
+            {card.northbound.note && <em>{card.northbound.note}</em>}
+          </span>
+        </div>
+      )
+    }
+  </div>
+
+  <div class="senti">
+    <div class="senti__bar">
+      <div class="senti__up" style={`width:${upPct}%`}></div>
+      <div class="senti__down" style={`width:${downPct}%`}></div>
+    </div>
+    <div class="senti__meta">
+      <span class="up">涨 {upPct.toFixed(1)}%</span>
+      {
+        (card.extras ?? []).slice(0, 2).map((e: any) => (
+          <span class={e.tone === 'up' ? 'up' : e.tone === 'down' ? 'down' : e.tone === 'gold' ? 'gold' : ''}>
+            {e.label} {e.value}
+          </span>
+        ))
+      }
+      <span class="down">跌 {downPct.toFixed(1)}%</span>
+    </div>
+  </div>
+</KCard>

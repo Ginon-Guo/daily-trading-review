@@ -1,0 +1,84 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { listDays, listBriefings, listMonthly } from '../../lib/entries';
+import { fmtMonthCN } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const days = await listDays();
+  const briefings = await listBriefings();
+  const monthlies = await listMonthly();
+  const months = [
+    ...new Set([
+      ...days.map((d) => d.date.slice(0, 7)),
+      ...briefings.map((b) => b.data.date.slice(0, 7)),
+      ...monthlies.map((m) => m.data.month),
+    ]),
+  ].sort().reverse();
+  return months.map((month) => ({ params: { month } }));
+}
+
+const { month } = Astro.params;
+const days = await listDays();
+const briefings = await listBriefings();
+const monthlies = await listMonthly();
+
+const items = [
+  ...days
+    .filter((d) => d.date.startsWith(month!))
+    .map((d) => ({
+      kind: 'daily' as const,
+      date: d.date,
+      title: d.report?.data.title ?? d.cards!.data.title,
+      summary: d.report?.data.summary ?? d.cards!.data.summary,
+      tags: (d.report?.data.tags ?? d.cards!.data.tags) as string[],
+      href: `/daily/${d.date}`,
+      hasReport: Boolean(d.report),
+      hasCards: Boolean(d.cards),
+    })),
+  ...briefings
+    .filter((b) => b.data.date.startsWith(month!))
+    .map((b) => ({
+      kind: 'briefing' as const,
+      date: b.data.date,
+      title: b.data.title,
+      summary: b.data.summary,
+      tags: b.data.tags as string[],
+      href: `/briefing/${b.id}`,
+    })),
+  ...monthlies
+    .filter((m) => m.data.month === month)
+    .map((m) => ({
+      kind: 'monthly' as const,
+      date: `${m.data.month}-01`,
+      title: m.data.title,
+      summary: m.data.summary,
+      tags: m.data.tags as string[],
+      href: `/monthly/${m.data.month}`,
+    })),
+].sort((a, b) => b.date.localeCompare(a.date));
+---
+
+<Base title={`${fmtMonthCN(month!)} 归档`} description={`${fmtMonthCN(month!)} 的全部日报、周末要闻与月报`}>
+  <div class="wrap">
+    <nav class="crumbs">
+      <a href="/">首页</a>
+      <i>/</i>
+      <a href="/archive">归档</a>
+      <i>/</i>
+      <span>{month}</span>
+    </nav>
+
+    <section class="page-head" style="border-bottom:0;padding-bottom:24px">
+      <div class="page-head__label">Archive · {month}</div>
+      <h1>{fmtMonthCN(month!)}</h1>
+      <p>共 {items.length} 期内容</p>
+    </section>
+
+    <EntryList items={items} />
+
+    <p style="text-align:center;padding:36px 0 0">
+      <a class="btn btn--ghost" href="/archive">← 返回归档</a>
+    </p>
+  </div>
+</Base>

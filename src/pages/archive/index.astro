@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import { listDays, listBriefings, listMonthly } from '../../lib/entries';
+import { fmtMonthCN } from '../../lib/format';
+
+const days = await listDays();
+const briefings = await listBriefings();
+const monthlies = await listMonthly();
+
+const bucket = new Map<string, number>();
+const add = (month: string) => bucket.set(month, (bucket.get(month) ?? 0) + 1);
+
+for (const d of days) add(d.date.slice(0, 7));
+for (const b of briefings) add(b.data.date.slice(0, 7));
+for (const m of monthlies) add(m.data.month);
+
+const years = new Map<string, { month: string; count: number }[]>();
+for (const [month, count] of [...bucket.entries()].sort((a, b) => b[0].localeCompare(a[0]))) {
+  const y = month.slice(0, 4);
+  if (!years.has(y)) years.set(y, []);
+  years.get(y)!.push({ month, count });
+}
+
+const total = [...bucket.values()].reduce((a, b) => a + b, 0);
+---
+
+<Base title="归档" description="按年月浏览全部日报、周末要闻与月度报告">
+  <div class="wrap">
+    <section class="page-head">
+      <div class="page-head__label">Archive</div>
+      <h1>归档</h1>
+      <p>共 {total} 期内容，覆盖 {years.size} 个年份。按月份进入可以看当月全部交易日。</p>
+    </section>
+
+    {
+      [...years.entries()].map(([year, months]) => (
+        <div class="year-block">
+          <div class="year-block__y">{year}</div>
+          <div class="month-grid">
+            {months.map((m) => (
+              <a class="month-cell" href={`/archive/${m.month}`}>
+                <span class="month-cell__m">{fmtMonthCN(m.month)}</span>
+                <span class="month-cell__n">{m.count} 期</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</Base>

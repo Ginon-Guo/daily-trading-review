@@ -1,0 +1,31 @@
+---
+import KCard from '../KCard.astro';
+import { fmtPct, barWidths } from '../../lib/format';
+
+interface Props {
+  card: any;
+}
+const { card } = Astro.props;
+
+const dir = card.direction as 'up' | 'down';
+const widths = barWidths(card.items.map((i: any) => i.changePct));
+---
+
+<KCard slot={card.slot} title={card.title} subtitle={card.subtitle} tags={card.tags}>
+  <div class="sector-list">
+    {
+      card.items.map((s: any, i: number) => (
+        <>
+          <div class="sector">
+            <span class="sector__n">{s.name}</span>
+            <span class="sector__track">
+              <i class={`sector__fill ${dir}`} style={`width:${widths[i]}%`} />
+            </span>
+            <span class={`sector__c ${dir}`}>{fmtPct(s.changePct)}</span>
+          </div>
+          {s.note && <div class="sector__note">{s.note}</div>}
+        </>
+      ))
+    }
+  </div>
+</KCard>

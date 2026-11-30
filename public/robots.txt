@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /*/cards
+
+Sitemap: https://market-chronicle.vercel.app/sitemap-index.xml

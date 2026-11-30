@@ -1,0 +1,25 @@
+---
+import KCard from '../KCard.astro';
+import { fmtNum, fmtPct, dirClass } from '../../lib/format';
+
+interface Props {
+  card: any;
+}
+
+const { card } = Astro.props;
+---
+
+<KCard slot={card.slot} title={card.title} subtitle={card.subtitle} tags={card.tags}>
+  <div class="idx-grid">
+    {
+      card.indices.map((i: any) => (
+        <div class="idx-cell">
+          <div class="idx-cell__n">{i.name}</div>
+          <div class="idx-cell__v">{fmtNum(i.value)}</div>
+          <div class={`idx-cell__c ${dirClass(i.changePct)}`}>{fmtPct(i.changePct)}</div>
+        </div>
+      ))
+    }
+  </div>
+  <div class="kcard__summary" set:html={card.summary} />
+</KCard>

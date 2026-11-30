@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="页面不存在" noindex={true}>
+  <div class="wrap" style="padding:120px 0 100px;text-align:center">
+    <div class="page-head__label" style="justify-content:center">404</div>
+    <h1 style="font-family:var(--font-serif);font-size:38px;margin:14px 0 12px">这一页没有行情</h1>
+    <p class="muted" style="margin-bottom:30px">链接可能已经失效，或者那天没有复盘。</p>
+    <div class="hero__actions" style="justify-content:center">
+      <a class="btn btn--primary" href="/">回到首页</a>
+      <a class="btn" href="/archive">查看归档</a>
+    </div>
+  </div>
+</Base>

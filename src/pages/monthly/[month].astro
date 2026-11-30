@@ -1,0 +1,305 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { listMonthly, listCardsInMonth, listAllCards } from '../../lib/entries';
+import { monthlyStats } from '../../lib/aggregate';
+import { fmtMonthCN, fmtPct, fmtNum, fmtInt, dirClass, barWidths } from '../../lib/format';
+import { articleJsonLd, SITE } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const list = await listMonthly();
+  return list.map((entry) => ({ params: { month: entry.data.month }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const m = entry.data;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+
+const monthCards = await listCardsInMonth(m.month);
+const allCards = await listAllCards();
+const s = monthlyStats(m.month, monthCards, allCards);
+
+const main = s.indices[0];
+const idxWidths = barWidths(s.indices.map((i) => i.changePct), 8);
+const topSectors = s.sectors.slice(0, 6);
+const bottomSectors = s.sectors.slice(-6).reverse();
+const sectorWidths = barWidths([...topSectors, ...bottomSectors].map((x) => x.cumulative), 6);
+const coveragePct = Math.round(s.coverage * 100);
+
+const stocks = m.stocks;
+const jsonLd = articleJsonLd({
+  headline: m.title,
+  description: m.summary,
+  datePublished: m.publishedAt ?? `${m.month}-01T20:00:00+08:00`,
+  url: `${SITE.url}/monthly/${m.month}`,
+  section: '月度报告',
+});
+---
+
+<Base
+  title={m.title}
+  description={m.summary}
+  canonical={`${SITE.url}/monthly/${m.month}`}
+  ogType="article"
+  publishedTime={m.publishedAt}
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <nav class="crumbs">
+      <a href="/">首页</a>
+      <i>/</i>
+      <a href="/monthly">月度报告</a>
+      <i>/</i>
+      <span>{m.month}</span>
+    </nav>
+
+    <div class="report">
+      <article>
+        <header class="entry-head">
+          <div class="entry-head__kick">
+            <span class="dot" />
+            <span>{fmtMonthCN(m.month)}</span>
+            <span class="muted">· 月度报告</span>
+          </div>
+          <h1>{m.title}</h1>
+          <p class="entry-head__deck">{m.summary}</p>
+          <div class="entry-meta">
+            <span>覆盖 {s.tradingDays} 个交易日</span>
+            <span class="sep" />
+            <span>数据完整度 {coveragePct}%</span>
+          </div>
+        </header>
+
+        {
+          s.coverage < 0.6 && (
+            <div class="notice">
+              <b>数据不完整</b>
+              <span>
+                本月仅收到 {s.tradingDays} 个交易日的数据（应有约 {s.expectedDays} 个），
+                统计结果仅代表已收录部分，趋势判断请谨慎参考。
+              </span>
+            </div>
+          )
+        }
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi__l">{main?.name ?? '指数'}月涨跌</div>
+            <div class={`kpi__v ${dirClass(main?.changePct ?? 0)}`}>{fmtPct(main?.changePct ?? 0)}</div>
+            <div class="kpi__s">{main ? `${fmtNum(main.start)} → ${fmtNum(main.end)}${main.partial ? ' *' : ''}` : '—'}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi__l">日均成交额</div>
+            <div class="kpi__v">{fmtInt(s.turnover.avg)}</div>
+            <div class="kpi__s">亿元 · 累计 {fmtInt(s.turnover.total)} 亿</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi__l">涨跌天数</div>
+            <div class="kpi__v">
+              <span class="up">{s.upDays}</span>
+              <span class="muted" style="font-size:15px"> / </span>
+              <span class="down">{s.downDays}</span>
+            </div>
+            <div class="kpi__s">平盘 {s.flatDays} 天</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi__l">涨停 / 跌停</div>
+            <div class="kpi__v">
+              <span class="up">{fmtInt(s.limitUpTotal)}</span>
+              <span class="muted" style="font-size:15px"> / </span>
+              <span class="down">{fmtInt(s.limitDownTotal)}</span>
+            </div>
+            <div class="kpi__s">日均上涨占比 {s.sentimentAvg.toFixed(1)}%</div>
+          </div>
+        </div>
+
+        <section class="block">
+          <div class="block__h">
+            <h2>指数月度表现</h2>
+            <span>INDEX PERFORMANCE</span>
+          </div>
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>指数</th>
+                <th class="r">月初</th>
+                <th class="r">月末</th>
+                <th class="r">月涨跌</th>
+                <th class="bar-cell">强弱</th>
+                <th class="r">最高 / 最低</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                s.indices.map((i, k) => (
+                  <tr>
+                    <td class="tbl__name">{i.name}</td>
+                    <td class="r">{fmtNum(i.start)}</td>
+                    <td class="r">{fmtNum(i.end)}</td>
+                    <td class={`r ${dirClass(i.changePct)}`}>{fmtPct(i.changePct)}</td>
+                    <td class="bar-cell">
+                      <div class="bar">
+                        <i class={dirClass(i.changePct)} style={`width:${idxWidths[k]}%`} />
+                      </div>
+                    </td>
+                    <td class="r muted">
+                      {fmtNum(i.high)} / {fmtNum(i.low)}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+          {s.indices.some((i) => i.partial) && (
+            <p class="muted" style="font-size:11px;margin-top:10px">
+              * 上月无收盘数据，月涨跌按本月首个交易日收盘计算，与真实月度涨幅存在偏差。
+            </p>
+          )}
+        </section>
+
+        <section class="block">
+          <div class="block__h">
+            <h2>板块累计</h2>
+            <span>SECTOR ROTATION</span>
+          </div>
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>板块</th>
+                <th class="r">累计涨幅</th>
+                <th class="bar-cell">强弱</th>
+                <th class="r">上榜天数</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                [...topSectors, ...bottomSectors].map((sec, k) => (
+                  <tr>
+                    <td class="tbl__name">{sec.name}</td>
+                    <td class={`r ${dirClass(sec.cumulative)}`}>{fmtPct(sec.cumulative)}</td>
+                    <td class="bar-cell">
+                      <div class="bar">
+                        <i class={dirClass(sec.cumulative)} style={`width:${sectorWidths[k]}%`} />
+                      </div>
+                    </td>
+                    <td class="r muted">{sec.appearDays}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+          <p class="muted" style="font-size:11px;margin-top:10px">
+            累计涨幅为每日涨跌幅加总（近似），与区间真实涨幅有偏差；未覆盖全月时仅统计已收录交易日。
+          </p>
+        </section>
+
+        {
+          stocks && (
+            <>
+              <section class="block">
+                <div class="block__h">
+                  <h2>个股维度</h2>
+                  <span>STOCK LEADERS &amp; LAGGARDS</span>
+                </div>
+                <div class="stock-cols">
+                  <div>
+                    <table class="tbl">
+                      <thead>
+                        <tr>
+                          <th>月度涨幅榜</th>
+                          <th class="r">涨跌幅</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {stocks.gainers.map((st) => (
+                          <tr>
+                            <td>
+                              <span class="tbl__name">{st.name}</span>
+                              {st.code && <span class="tbl__sub">{st.code}</span>}
+                              {st.note && <div class="muted" style="font-size:10.5px;margin-top:3px">{st.note}</div>}
+                            </td>
+                            <td class="r up">{fmtPct(st.changePct)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div>
+                    <table class="tbl">
+                      <thead>
+                        <tr>
+                          <th>月度跌幅榜</th>
+                          <th class="r">涨跌幅</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {stocks.losers.map((st) => (
+                          <tr>
+                            <td>
+                              <span class="tbl__name">{st.name}</span>
+                              {st.code && <span class="tbl__sub">{st.code}</span>}
+                              {st.note && <div class="muted" style="font-size:10.5px;margin-top:3px">{st.note}</div>}
+                            </td>
+                            <td class="r down">{fmtPct(st.changePct)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {stocks.hot.length > 0 && (
+                  <div style="margin-top:26px">
+                    <div class="block__h" style="border-bottom:0;padding-bottom:0;margin-bottom:10px">
+                      <h2 style="font-size:14px">高频异动</h2>
+                      <span>MOST ACTIVE</span>
+                    </div>
+                    <table class="tbl">
+                      <tbody>
+                        {stocks.hot.map((st) => (
+                          <tr>
+                            <td style="width:150px">
+                              <span class="tbl__name">{st.name}</span>
+                              {st.code && <span class="tbl__sub">{st.code}</span>}
+                            </td>
+                            <td>
+                              {st.tags.map((t) => (
+                                <span class="tag" style="margin-right:6px">{t}</span>
+                              ))}
+                            </td>
+                            <td class="r muted" style="font-size:11.5px">{st.note}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                <p class="muted" style="font-size:11px;margin-top:12px">
+                  个股榜单为月度统计结果，仅用于复盘记录，不构成推荐。
+                </p>
+              </section>
+            </>
+          )
+        }
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <div class="to-cards">
+          <div>
+            <div class="to-cards__t">想看每日细节？</div>
+            <div class="to-cards__d">本月 {s.tradingDays} 个交易日的完整报告与卡片都在归档里</div>
+          </div>
+          <a class="btn" href={`/archive/${m.month}`}>查看本月归档 <span class="btn__arrow">→</span></a>
+        </div>
+      </article>
+
+      <aside class="toc" aria-label="目录">
+        <div class="toc__t">目录</div>
+        {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+      </aside>
+    </div>
+  </div>
+</Base>
