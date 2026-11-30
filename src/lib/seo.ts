@@ -8,11 +8,14 @@ type MetaInput = {
   canonical?: string;
 };
 
+// 单一来源：域名只在 astro.config.mjs 的 site 里写一次，这里跟随构建期注入的 SITE
+const SITE_URL = (import.meta.env.SITE || 'https://trading-review.ginonhub.com').replace(/\/+$/, '');
+
 export const SITE = {
   name: '市场纪事',
   en: 'Market Chronicle',
   desc: 'A 股每日行情复盘、周末要闻与月度报告',
-  url: 'https://market-chronicle.vercel.app',
+  url: SITE_URL,
 };
 
 export function meta({ title, description, path, type = 'article', publishedTime, noindex, canonical }: MetaInput) {

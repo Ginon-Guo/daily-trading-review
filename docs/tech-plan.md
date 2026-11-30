@@ -1102,7 +1102,7 @@ import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 
 export default defineConfig({
-  site: 'https://market-chronicle.vercel.app',   // 换自定义域名只改这里
+  site: 'https://trading-review.ginonhub.com',   // 换自定义域名只改这里
   output: 'static',
   trailingSlash: 'never',
   build: { inlineStylesheets: 'auto' },

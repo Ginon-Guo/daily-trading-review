@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://market-chronicle.vercel.app',
+  site: 'https://trading-review.ginonhub.com',
   output: 'static',
   trailingSlash: 'never',
   build: { inlineStylesheets: 'auto' },

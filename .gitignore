@@ -1,9 +1,8 @@
 node_modules/
-dist/
+dist*/
 .astro/
 .legacy-tmp/
 .vercel/
 .DS_Store
 *.log
 shots/
-dist-check/
