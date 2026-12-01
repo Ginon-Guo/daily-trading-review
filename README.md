@@ -39,6 +39,7 @@ npm run dev      # http://localhost:4321
 npm run check      # 内容规则校验（构建前自动跑）
 npm run build      # check + astro build → dist/
 npm run check:dist # 产物校验（构建后跑，查页面与 sitemap）
+npm run indexnow   # 部署完成后把 sitemap 推给 Bing / Yandex 等
 npm run preview    # 预览 dist
 ```
 
@@ -110,6 +111,13 @@ npm run publish -- --date 20261201 --src "E:/workbuddy-space/每日复盘" --for
 - `/daily/<date>/cards` 属于详细报告的附属视图，必须 `noindex` 且不进 sitemap
 - sitemap 里的每条 URL 都必须有对应的静态文件，反之亦然
 
+## 搜索引擎
+
+`robots.txt` 动态生成并声明 sitemap 地址；`public/<key>.txt` 是 IndexNow 的归属证明文件。
+发布并部署完成后跑 `npm run indexnow`，URL 会在几分钟内被 Bing / Yandex / Naver 收录（不覆盖百度）。
+
+各平台的后台提交与验证步骤见 [docs/seo-submit.md](docs/seo-submit.md)。
+
 ## 目录
 
 ```
@@ -128,6 +136,7 @@ src/
 scripts/
 ├─ check-content.mjs     # 内容 CI（语义 + 卡片结构）
 ├─ check-dist.mjs        # 产物 CI（页面存在 + sitemap 收录）
+├─ indexnow.mjs          # 主动推送 URL 给搜索引擎
 ├─ publish.mjs           # 技能产物 → content/ 搬运
 ├─ migrate-legacy.mjs    # 旧 data/*.json 一次性迁移
 └─ shot.mjs              # Playwright 截图巡检
