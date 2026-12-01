@@ -36,9 +36,10 @@ A 股行情复盘站。每个交易日一份**详细报告** + 一套**卡片速
 ```bash
 npm install
 npm run dev      # http://localhost:4321
-npm run check    # 内容规则校验（构建前自动跑）
-npm run build    # check + astro build → dist/
-npm run preview  # 预览 dist
+npm run check      # 内容规则校验（构建前自动跑）
+npm run build      # check + astro build → dist/
+npm run check:dist # 产物校验（构建后跑，查页面与 sitemap）
+npm run preview    # 预览 dist
 ```
 
 截图巡检（需要本机 Edge）：
@@ -84,6 +85,25 @@ npm run publish -- --date 20261130 --force --commit
 **约定**：数值一律存数字（`4057.78` 而不是 `"4057.78"`）；涨跌方向、条形宽度、星期、上/下期、
 阅读时长全部由程序推导，不手写。格式化集中在 `src/lib/format.ts`。
 
+## 质量守门
+
+三道关，层层往下，任一处失败线上保持上一版：
+
+| 关卡 | 谁在管 | 管什么 |
+|---|---|---|
+| 结构 | `src/content.config.ts`（Zod） | frontmatter 字段、枚举、卡片判别联合 |
+| 语义 | `scripts/check-content.mjs` | 章节顺序与编号、字数、卡片分布、概率合计、违禁词 |
+| 产物 | `scripts/check-dist.mjs` | 页面是否真的生成、sitemap 有无漏收或错收、卡片页 `noindex` 是否落地 |
+
+`.github/workflows/ci.yml` 在 push 到 `main` 和所有 PR 上跑 `npm ci → npm run build → npm run check:dist`，
+构建命令与 Vercel 完全一致，所以 CI 绿了就等于线上能构建。**CI 只做守门，不负责部署**，部署由 Vercel
+监听 `main` 自动完成。
+
+产物校验里有两条专门盯收录规则，改 `astro.config.mjs` 的 sitemap filter 时容易被它们拦下来：
+
+- `/daily/<date>/cards` 属于详细报告的附属视图，必须 `noindex` 且不进 sitemap
+- sitemap 里的每条 URL 都必须有对应的静态文件，反之亦然
+
 ## 目录
 
 ```
@@ -101,9 +121,11 @@ src/
 └─ styles/               # tokens.css + global.css
 scripts/
 ├─ check-content.mjs     # 内容 CI（语义 + 卡片结构）
+├─ check-dist.mjs        # 产物 CI（页面存在 + sitemap 收录）
 ├─ publish.mjs           # 技能产物 → content/ 搬运
 ├─ migrate-legacy.mjs    # 旧 data/*.json 一次性迁移
 └─ shot.mjs              # Playwright 截图巡检
+.github/workflows/ci.yml # 守门：check + build + 产物校验
 ```
 
 ## 设计语言

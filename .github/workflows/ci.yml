@@ -1,0 +1,59 @@
+name: CI
+
+# 职责边界：这里只做守门，判断一次提交能不能进 main。
+# 部署由 Vercel 监听 main 自动完成，本流程不碰生产环境。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# 同一分支连续提交时取消上一轮，避免堆积
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: 校验与构建
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      # Astro 7.4 要求 Node >= 22.22，取 22 的最新补丁版
+      - name: 准备 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      # 与 Vercel 完全同一条命令：check-content 语义校验 + astro build
+      # 任一内容不合规都会在这里失败，线上保持上一版
+      - name: 内容校验与构建
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+
+      # 构建成功不等于产物正确：查页面是否真的生成、sitemap 有没有漏收或错收
+      - name: 产物校验
+        run: npm run check:dist
+
+      # 失败时也能下载现场，方便本地复现
+      - name: 上传构建产物
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 3
+          if-no-files-found: ignore
