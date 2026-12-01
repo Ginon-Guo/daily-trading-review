@@ -86,6 +86,8 @@ npm run publish -- --date 20261201 --src "E:/workbuddy-space/每日复盘" --for
 2. 同目录新建 `report.md`，frontmatter 填 `date/title/summary/keyPoints`，正文按 11 模块结构写
 3. `npm run check` 通过后 push，Vercel 自动构建
 
+完整操作手册（参数、校验规则、常见失败、回滚）见 [docs/publish-guide.md](docs/publish-guide.md)。
+
 **约定**：数值一律存数字（`4057.78` 而不是 `"4057.78"`）；涨跌方向、条形宽度、星期、上/下期、
 阅读时长全部由程序推导，不手写。格式化集中在 `src/lib/format.ts`。
 
