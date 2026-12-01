@@ -126,7 +126,19 @@ for (const d of dailyDirs) {
   if (!hasReport) info(`/daily/${d} 暂无详细报告，报告页已回落卡片视图`);
 }
 
-// 5) robots.txt 指向 sitemap 的地址要和 site 一致
+// 5) IndexNow 的 key 文件必须原样出现在产物根目录，否则主动推送一律 403
+const publicFiles = await fs.readdir('public').catch(() => []);
+const keys = publicFiles.filter((f) => /^[a-f0-9]{8,128}\.txt$/i.test(f));
+if (keys.length) {
+  const missing = [];
+  for (const k of keys) {
+    if (!(await exists(k))) missing.push(k);
+  }
+  for (const k of missing) err(`IndexNow key 文件没有输出到产物：${k}`);
+  if (!missing.length) info(`IndexNow key ${keys.length} 个已就位`);
+}
+
+// 6) robots.txt 指向 sitemap 的地址要和 site 一致
 const robots = await fs.readFile(path.join(DIST, 'robots.txt'), 'utf8').catch(() => '');
 if (robots && !robots.includes(`${SITE}/sitemap-index.xml`)) {
   err(`robots.txt 的 Sitemap 地址不是 ${SITE}/sitemap-index.xml`);
