@@ -11,9 +11,9 @@
  *   src/content/daily/<YYYY-MM-DD>/cards.json
  *
  * 用法：
- *   node scripts/publish.mjs --date 20261130
- *   node scripts/publish.mjs --date 2026-11-30 --dry-run
- *   node scripts/publish.mjs --date 20261130 --force --commit
+ *   node scripts/publish.mjs --date 20261130 --src "E:/workbuddy-space/每日复盘"
+ *   node scripts/publish.mjs --date 2026-11-30 --src ../每日复盘 --dry-run
+ *   node scripts/publish.mjs --date 20261130 --src ../每日复盘 --force --commit
  */
 import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -48,14 +48,16 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) {
 }
 const compact = date.replace(/-/g, '');
 const srcRoot = path.resolve(opt('src', process.cwd()));
-const outRoot = path.resolve(opt('out', path.join(srcRoot, 'src/content/daily')));
+// 技能工作区与站点仓库通常不是同一个目录，所以输出默认落在本仓库的内容目录
+const REPO_CONTENT = path.join(REPO, 'src/content/daily');
+const outRoot = path.resolve(opt('out', REPO_CONTENT));
 const status = opt('status', flag('draft') ? 'draft' : 'published');
 const publishedAt = opt('published-at', `${date}T20:30:00+08:00`);
 const dryRun = flag('dry-run');
 const force = flag('force');
 const commit = flag('commit');
 const skipVerify = flag('no-verify');
-const isRealTarget = outRoot === path.join(srcRoot, 'src/content/daily');
+const isRealTarget = outRoot === REPO_CONTENT;
 
 const fail = (msg) => {
   console.error(`\n✕ ${msg}\n`);
@@ -233,7 +235,7 @@ function run(cmd, args, cwd) {
 const started = Date.now();
 console.log(`\n发布 ${date}\n${'─'.repeat(52)}`);
 console.log(`源目录  ${srcRoot}`);
-console.log(`目标    ${path.relative(srcRoot, path.join(outRoot, date)) || path.join(outRoot, date)}`);
+console.log(`目标    ${path.relative(REPO, path.join(outRoot, date))}`);
 console.log(`状态    ${status}${dryRun ? '（dry-run，不写文件）' : ''}\n`);
 
 const reportPath = await findReport();
@@ -328,13 +330,13 @@ if (dryRun) {
 await fs.mkdir(targetDir, { recursive: true });
 await fs.writeFile(path.join(targetDir, 'report.md'), reportOut, 'utf8');
 await fs.writeFile(path.join(targetDir, 'cards.json'), JSON.stringify(cards, null, 2) + '\n', 'utf8');
-console.log(`\n✓ 已写入 ${path.relative(srcRoot, targetDir)}`);
+console.log(`\n✓ 已写入 ${path.relative(REPO, targetDir)}`);
 
 /* ---------- 校验 ---------- */
 
 if (isRealTarget && !skipVerify) {
   console.log(`\n${'─'.repeat(52)}\n内容检查  node scripts/check-content.mjs`);
-  const checkCode = run(process.execPath, ['scripts/check-content.mjs'], srcRoot);
+  const checkCode = run(process.execPath, ['scripts/check-content.mjs'], REPO);
   if (checkCode !== 0) {
     console.error('\n✕ 内容检查未通过，文件已写入但请修正后再提交。');
     process.exit(checkCode);
@@ -342,7 +344,7 @@ if (isRealTarget && !skipVerify) {
 
   if (flag('build')) {
     console.log(`\n完整构建（含 Zod schema 校验）`);
-    const buildCode = run('npm', ['run', 'build'], srcRoot);
+    const buildCode = run('npm', ['run', 'build'], REPO);
     if (buildCode !== 0) {
       console.error('\n✕ 构建失败，多半是卡片字段类型或枚举不合 schema，看上方 Zod 报错。');
       process.exit(buildCode);
@@ -355,15 +357,15 @@ if (isRealTarget && !skipVerify) {
 /* ---------- 提交 ---------- */
 
 if (commit) {
-  const rel = path.relative(srcRoot, targetDir);
+  const rel = path.relative(REPO, targetDir);
   const msg = `content(daily): ${date} 复盘（${meta.title.slice(0, 20)}）`;
-  if (run('git', ['add', rel], srcRoot) !== 0) fail('git add 失败');
-  if (run('git', ['commit', '-m', msg], srcRoot) !== 0) {
+  if (run('git', ['add', rel], REPO) !== 0) fail('git add 失败');
+  if (run('git', ['commit', '-m', msg], REPO) !== 0) {
     console.error('\n!  git commit 失败（可能没有改动），文件已保留。');
   }
 }
 
 console.log(
   `\n${'─'.repeat(52)}\n完成，用时 ${((Date.now() - started) / 1000).toFixed(1)}s\n` +
-    (commit ? '' : `下一步：\n  git add ${path.relative(srcRoot, targetDir)} && git commit -m "content(daily): ${date}"\n  git -c http.proxy=http://127.0.0.1:7897 push origin main\n`)
+    (commit ? '' : `下一步：\n  git add ${path.relative(REPO, targetDir)} && git commit -m "content(daily): ${date}"\n  git -c http.proxy=http://127.0.0.1:7897 push origin main\n`)
 );

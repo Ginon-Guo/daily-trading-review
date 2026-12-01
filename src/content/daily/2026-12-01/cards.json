@@ -1,0 +1,314 @@
+{
+  "date": "2026-12-01",
+  "status": "published",
+  "title": "2026-12-01 复盘速览",
+  "summary": "缩量洗盘叠退潮首日：指数只退 0.58%，情绪退了六成",
+  "tags": [
+    "退潮首日",
+    "机构减仓",
+    "算力换防"
+  ],
+  "sources": [
+    "财联社",
+    "证券时报·数据宝",
+    "东方财富",
+    "Wind",
+    "新华财经"
+  ],
+  "publishedAt": "2026-12-01T20:30:00+08:00",
+  "cards": [
+    {
+      "slot": 1,
+      "id": "dashboard",
+      "type": "dashboard",
+      "title": "指数",
+      "subtitle": "按科技含量排序下跌",
+      "tags": [
+        {
+          "text": "科技失血",
+          "type": "down"
+        }
+      ],
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": 3653.22,
+          "changePct": -0.58
+        },
+        {
+          "name": "深证成指",
+          "value": 11001.46,
+          "changePct": -1.37
+        },
+        {
+          "name": "创业板指",
+          "value": 2469.09,
+          "changePct": -2.88
+        },
+        {
+          "name": "科创50",
+          "value": 1371.68,
+          "changePct": -3.54
+        }
+      ],
+      "summary": "跌幅按科技含量排序：北证50 -4.07% 最惨，沪指仅 -0.58%，不是普跌"
+    },
+    {
+      "slot": 2,
+      "id": "market",
+      "type": "market",
+      "title": "量能与宽度",
+      "subtitle": "两连阳后首次缩量",
+      "tags": [
+        {
+          "text": "情绪塌方",
+          "type": "warn"
+        }
+      ],
+      "turnover": {
+        "value": 18996,
+        "change": -4242
+      },
+      "advancers": 1498,
+      "decliners": 3583,
+      "limitUp": 71,
+      "limitDown": 18,
+      "extras": [
+        {
+          "label": "封板率",
+          "value": "63%",
+          "tone": "down"
+        },
+        {
+          "label": "连板晋级率",
+          "value": "10.27%",
+          "tone": "down"
+        },
+        {
+          "label": "连板股",
+          "value": "21 只",
+          "tone": "muted"
+        },
+        {
+          "label": "炸板",
+          "value": "38 家",
+          "tone": "muted"
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "id": "sectors-up",
+      "type": "sectors",
+      "title": "领涨板块",
+      "subtitle": "周期与低位补涨接力",
+      "direction": "up",
+      "items": [
+        {
+          "name": "稀土永磁",
+          "changePct": 5.03,
+          "note": "高盛上调 2027 氧化镨钕缺口至 6900 吨"
+        },
+        {
+          "name": "金属新材料",
+          "changePct": 3.71,
+          "note": "稀土上游与磁材一体化共振"
+        },
+        {
+          "name": "小金属",
+          "changePct": 2.79,
+          "note": "刚果金暂停钴出口，唯一真吸金方向"
+        },
+        {
+          "name": "MLCC概念",
+          "changePct": 2.17,
+          "note": "三星电机提价，交货周期拉到 40 周"
+        },
+        {
+          "name": "兵装重组",
+          "changePct": 1.97,
+          "note": "军工资产证券化主题轮动"
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "id": "sectors-down",
+      "type": "sectors",
+      "title": "领跌板块",
+      "subtitle": "AI 应用整条链被清算",
+      "direction": "down",
+      "items": [
+        {
+          "name": "影视院线",
+          "changePct": -4.6,
+          "note": "AI 漫剧退潮，新华传媒跌停"
+        },
+        {
+          "name": "AI视频",
+          "changePct": -3.89,
+          "note": "昨日最强，隔夜溢价归零"
+        },
+        {
+          "name": "云游戏",
+          "changePct": -3.83,
+          "note": "传媒系统性杀跌"
+        },
+        {
+          "name": "快手概念",
+          "changePct": -3.79,
+          "note": "平台经济与短剧双杀"
+        },
+        {
+          "name": "手机游戏",
+          "changePct": -3.78,
+          "note": "游戏板块整体 -3.49%"
+        }
+      ]
+    },
+    {
+      "slot": 5,
+      "id": "flow",
+      "type": "flow",
+      "title": "资金流向",
+      "subtitle": "假切换，大头是离场",
+      "inflow": [
+        {
+          "name": "有色金属",
+          "amount": 17.09
+        },
+        {
+          "name": "房地产",
+          "amount": 5.42
+        },
+        {
+          "name": "基础化工",
+          "amount": 2
+        },
+        {
+          "name": "食品饮料",
+          "amount": 2
+        }
+      ],
+      "outflow": [
+        {
+          "name": "电子",
+          "amount": -154.35
+        },
+        {
+          "name": "通信",
+          "amount": -78.93
+        },
+        {
+          "name": "计算机",
+          "amount": -57.07
+        },
+        {
+          "name": "机械设备",
+          "amount": -34
+        },
+        {
+          "name": "传媒",
+          "amount": -34
+        }
+      ],
+      "northbound": {
+        "rows": [
+          {
+            "label": "主力净流出",
+            "value": "-556.59 亿",
+            "tone": "down"
+          },
+          {
+            "label": "两融余额",
+            "value": "21640.94 亿",
+            "tone": "gold"
+          },
+          {
+            "label": "北向",
+            "value": "无官方披露",
+            "tone": "muted"
+          }
+        ]
+      },
+      "warning": "流入第一名 17 亿只有流出第一名 154 亿的九分之一，低位接不住高位的钱"
+    },
+    {
+      "slot": 6,
+      "id": "spotlight",
+      "type": "spotlight",
+      "title": "焦点个股",
+      "subtitle": "换血，不是清空",
+      "items": [
+        {
+          "kind": "leader",
+          "label": "一致性最强",
+          "title": "常山北明",
+          "note": "4 板，封单 22.2 亿全场最大"
+        },
+        {
+          "kind": "leader",
+          "label": "三方同向",
+          "title": "光迅科技",
+          "note": "3 板，机构 +0.23 亿、深股通 +0.42 亿"
+        },
+        {
+          "kind": "risk",
+          "label": "逻辑被证伪",
+          "title": "证通电子",
+          "note": "5 板总龙头，盘后公告否认与华为合作"
+        },
+        {
+          "kind": "risk",
+          "label": "退市风险",
+          "title": "*ST赛为",
+          "note": "20CM 跌停，净资产 -11.52 亿"
+        }
+      ]
+    },
+    {
+      "slot": 7,
+      "id": "thesis",
+      "type": "thesis",
+      "title": "一句话",
+      "subtitle": "核心判断",
+      "headline": "钱没跑，但接力的手断了。",
+      "note": "沪指只跌 0.58%、流动性毫发无伤；但涨停腰斩、封板率掉 24 个点、机构在涨停板上单边净卖——退潮第一天，不是趋势反转。"
+    },
+    {
+      "slot": 8,
+      "id": "watchlist",
+      "type": "watchlist",
+      "title": "明日验证",
+      "subtitle": "先看数据再定仓位",
+      "forDate": "2026-12-02",
+      "items": [
+        {
+          "text": "证通电子竞价封单 3 亿以上，开板即走 B",
+          "note": "总龙头定生死"
+        },
+        {
+          "text": "连板晋级率 25% 以上修复，15% 以下退潮",
+          "note": "今日 10.27%"
+        },
+        {
+          "text": "两市成交额 2.0 万亿以上，1.8 万亿以下恶化",
+          "note": "量能不会骗人"
+        },
+        {
+          "text": "常山北明封单 10 亿以上，3 亿以下警报",
+          "note": "今日 22.2 亿"
+        },
+        {
+          "text": "科创50 收复 1371，失守 1360 反弹结束",
+          "note": "60 日线生死战"
+        },
+        {
+          "text": "科蓝软件复牌跌幅小于 10%",
+          "note": "明日最大单点"
+        }
+      ],
+      "footer": "总仓位 4 成、现金 6 成；题材只留前排，稀土只做日内"
+    }
+  ]
+}

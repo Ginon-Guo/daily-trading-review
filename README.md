@@ -54,10 +54,14 @@ BASE=http://127.0.0.1:4322 npm run shot
 日常走技能产出，一条命令搬运：
 
 ```bash
-npm run publish -- --date 20261130            # 或 2026-11-30
-npm run publish -- --date 20261130 --dry-run  # 只看会写什么
-npm run publish -- --date 20261130 --force --commit
+npm run publish -- --date 20261201 --src "E:/workbuddy-space/每日复盘"            # 正式写入
+npm run publish -- --date 20261201 --src "E:/workbuddy-space/每日复盘" --dry-run  # 只看会写什么
+npm run publish -- --date 20261201 --src "E:/workbuddy-space/每日复盘" --force
 ```
+
+`--src` 指向技能工作区（含 `daily_reports/` 与 `daily_cards/`），不给就用当前目录。
+输出固定落在**本仓库**的 `src/content/daily/<date>/`，所以从任意目录执行都可以；
+`--out` 可改，但改成仓库外就不会自动跑内容检查了。
 
 `scripts/publish.mjs` 做四件事：解析报告末尾的 `site-meta` 元数据块 → 生成 frontmatter →
 搬运 `cards.json` → 跑内容检查。**任何一步不合格都会在写文件前失败**（比如 `scenarios`
