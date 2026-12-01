@@ -11,7 +11,7 @@ A 股行情复盘站。每个交易日一份**详细报告** + 一套**卡片速
 
 | 类型 | 路径 | 说明 |
 |---|---|---|
-| 详细报告 | `src/content/daily/<date>/report.md` | 长文，5 个固定章节，约 1,500–2,500 字 |
+| 详细报告 | `src/content/daily/<date>/report.md` | 长文，11 个固定模块（宏观政策 / 机构游资为条件章节） |
 | 卡片速览 | `src/content/daily/<date>/cards.json` | 8 张卡，结构化数据，一屏滑完 |
 | 周末要闻 | `src/content/briefing/<date>.md` | 周日一篇，覆盖周六日，含下周关注 |
 | 月度报告 | `src/content/monthly/<yyyy-mm>.md` | 统计自动算，观点手写，含个股榜单 |
@@ -50,8 +50,35 @@ BASE=http://127.0.0.1:4322 npm run shot
 
 ## 新增一期
 
+日常走技能产出，一条命令搬运：
+
+```bash
+npm run publish -- --date 20261130            # 或 2026-11-30
+npm run publish -- --date 20261130 --dry-run  # 只看会写什么
+npm run publish -- --date 20261130 --force --commit
+```
+
+`scripts/publish.mjs` 做四件事：解析报告末尾的 `site-meta` 元数据块 → 生成 frontmatter →
+搬运 `cards.json` → 跑内容检查。**任何一步不合格都会在写文件前失败**（比如 `scenarios`
+概率合计不是 100、`cards` 不是 8 张、`outflow` 金额写成正数）。
+
+| 参数 | 作用 |
+|---|---|
+| `--date` | 必填，`20261130` 或 `2026-11-30` |
+| `--src` | 技能工作区根目录，默认当前目录 |
+| `--out` | 输出目录，默认 `src/content/daily` |
+| `--report` / `--cards` | 显式指定源文件，跳过自动查找 |
+| `--status draft` | 先落草稿，确认后再改 `published` |
+| `--dry-run` | 只打印，不落盘 |
+| `--force` | 覆盖已存在的日期目录（默认拒绝，防止手改被冲掉） |
+| `--commit` | 校验通过后自动 `git add` + `git commit` |
+| `--build` | 额外跑一次完整构建（Zod schema 只在构建期校验） |
+| `--no-verify` | 跳过内容检查 |
+
+手动新增也可以：
+
 1. 新建 `src/content/daily/2026-06-05/cards.json`，8 张卡，`slot` 必须是 1–8
-2. 同目录新建 `report.md`，frontmatter 填 `date/title/summary/keyPoints`，正文含 5 个 `##` 固定章节
+2. 同目录新建 `report.md`，frontmatter 填 `date/title/summary/keyPoints`，正文按 11 模块结构写
 3. `npm run check` 通过后 push，Vercel 自动构建
 
 **约定**：数值一律存数字（`4057.78` 而不是 `"4057.78"`）；涨跌方向、条形宽度、星期、上/下期、
@@ -73,7 +100,8 @@ src/
 ├─ pages/
 └─ styles/               # tokens.css + global.css
 scripts/
-├─ check-content.mjs     # 内容 CI
+├─ check-content.mjs     # 内容 CI（语义 + 卡片结构）
+├─ publish.mjs           # 技能产物 → content/ 搬运
 ├─ migrate-legacy.mjs    # 旧 data/*.json 一次性迁移
 └─ shot.mjs              # Playwright 截图巡检
 ```

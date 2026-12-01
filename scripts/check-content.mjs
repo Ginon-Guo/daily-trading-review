@@ -76,6 +76,77 @@ async function readFrontmatter(file) {
 
 const cjkCount = (s) => (s.match(/[\u4e00-\u9fa5]/g) ?? []).length;
 
+/**
+ * 卡片结构校验。
+ * Zod 只在 astro build 时才报错，而 astro sync 根本不校验 schema，
+ * 所以把 AI 最容易写错的几条规则提前到这里，发布时就能拦住。
+ */
+const CARD_TYPES_ONCE = ['dashboard', 'market', 'flow', 'spotlight', 'thesis', 'watchlist'];
+
+function verifyCards(json) {
+  const p = [];
+  const cards = Array.isArray(json?.cards) ? json.cards : [];
+  if (cards.length !== 8) {
+    p.push(`cards 必须是 8 张，当前 ${cards.length} 张`);
+    return p;
+  }
+  const slots = cards.map((c) => c.slot).sort((a, b) => a - b).join(',');
+  if (slots !== '1,2,3,4,5,6,7,8') p.push(`slot 必须是 1~8 各一次，当前 ${slots}`);
+
+  const types = cards.map((c) => c.type);
+  for (const t of CARD_TYPES_ONCE) {
+    const n = types.filter((x) => x === t).length;
+    if (n !== 1) p.push(`类型 ${t} 必须恰好 1 张，当前 ${n} 张`);
+  }
+  const sectorCount = types.filter((t) => t === 'sectors').length;
+  if (sectorCount !== 2) p.push(`sectors 必须恰好 2 张（领涨/领跌），当前 ${sectorCount} 张`);
+
+  for (const c of cards) {
+    const at = `slot ${c.slot}（${c.type}）`;
+    if (!/^[a-z][a-z0-9-]*$/.test(String(c.id ?? ''))) p.push(`${at} id 只能是小写字母/数字/连字符`);
+    if ([...(c.title ?? '')].length > 20) p.push(`${at} title 超过 20 字`);
+    if (Array.isArray(c.tags) && c.tags.length > 4) p.push(`${at} tags 最多 4 个`);
+
+    if (c.type === 'dashboard') {
+      if (!Array.isArray(c.indices) || c.indices.length < 2 || c.indices.length > 6) {
+        p.push(`${at} indices 需要 2~6 个指数`);
+      }
+    }
+    if (c.type === 'market') {
+      if (!(c.turnover?.value > 0)) p.push(`${at} turnover.value 必须为正数（单位：亿元）`);
+      for (const k of ['advancers', 'decliners', 'limitUp', 'limitDown']) {
+        if (!Number.isInteger(c[k]) || c[k] < 0) p.push(`${at} ${k} 必须是非负整数`);
+      }
+    }
+    if (c.type === 'sectors') {
+      if (!['up', 'down'].includes(c.direction)) p.push(`${at} direction 只能是 up / down`);
+      if (!Array.isArray(c.items) || c.items.length !== 5) {
+        p.push(`${at} items 必须正好 5 行`);
+      } else {
+        const bad = c.items.filter((i) => (c.direction === 'up' ? i.changePct <= 0 : i.changePct >= 0));
+        if (bad.length) {
+          p.push(`${at} 涨跌幅与 direction=${c.direction} 矛盾：${bad.map((b) => b.name).join('、')}`);
+        }
+      }
+    }
+    if (c.type === 'flow') {
+      (c.inflow ?? []).forEach((i, n) => {
+        if (!(i.amount > 0)) p.push(`${at} inflow[${n}] 金额必须为正`);
+      });
+      (c.outflow ?? []).forEach((i, n) => {
+        if (!(i.amount < 0)) p.push(`${at} outflow[${n}] 金额必须为负（用符号表达流出，别靠标签）`);
+      });
+    }
+    if (c.type === 'spotlight') {
+      if (!Array.isArray(c.items) || c.items.length < 1 || c.items.length > 4) p.push(`${at} items 需要 1~4 条`);
+    }
+    if (c.type === 'watchlist') {
+      if (!Array.isArray(c.items) || c.items.length < 1 || c.items.length > 8) p.push(`${at} items 需要 1~8 条`);
+    }
+  }
+  return p;
+}
+
 /* ---------- 1. 日报：cards + report 配对 ---------- */
 const dailyDirs = (await fs.readdir(path.join(ROOT, 'daily'), { withFileTypes: true }).catch(() => []))
   .filter((d) => d.isDirectory())
@@ -98,6 +169,7 @@ for (const date of dailyDirs) {
   if (hasCards) {
     const json = JSON.parse(await fs.readFile(path.join(ROOT, 'daily', date, 'cards.json'), 'utf8'));
     if (json.date !== date) err(`[daily/${date}/cards.json] date 字段是 ${json.date}，与目录名不一致`);
+    for (const msg of verifyCards(json)) err(`[daily/${date}/cards.json] ${msg}`);
     if (json.status === 'published' && hasReport) {
       const r = await readFrontmatter(reportPath);
       if (r.data && r.data.summary === json.summary) {
