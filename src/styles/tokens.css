@@ -1,42 +1,19 @@
 /* ============================================================
    Market Chronicle — Design Tokens
    深色财经 · 编辑质感 · 数据前置
+
+   主题机制：
+   - 颜色令牌全部声明在 [data-theme] 作用域下，<html> 上的
+     data-theme 由 Base.astro 里的内联脚本在首屏绘制前写入，
+     因此切换主题不会闪白。
+   - 共享令牌（字体 / 尺寸 / 动效）不受主题影响，放在 :root。
+   - 默认（无 data-theme）回落到深色，保证脚本失效时观感一致。
    ============================================================ */
 
+/* ------------------------------------------------------------
+   共享令牌
+   ------------------------------------------------------------ */
 :root {
-  /* 背景 */
-  --bg-deep: #070b15;
-  --bg-surface: #0d1425;
-  --bg-card-1: #121c30;
-  --bg-card-2: #0b1322;
-  --bg-elevated: rgba(255, 255, 255, 0.03);
-  --bg-hover: rgba(212, 168, 83, 0.06);
-
-  /* 金色主调 */
-  --gold: #d4a853;
-  --gold-bright: #e8c078;
-  --gold-dim: rgba(212, 168, 83, 0.12);
-  --gold-line: rgba(212, 168, 83, 0.28);
-
-  /* 语义色：A 股惯例，红涨绿跌 */
-  --up: #ef4444;
-  --up-dim: rgba(239, 68, 68, 0.12);
-  --down: #22c55e;
-  --down-dim: rgba(34, 197, 94, 0.12);
-  --warn: #f59e0b;
-  --warn-dim: rgba(245, 158, 11, 0.12);
-
-  /* 文字 */
-  --text: #f1ede5;
-  --text-mid: rgba(255, 255, 255, 0.62);
-  --text-dim: rgba(255, 255, 255, 0.38);
-  --text-faint: rgba(255, 255, 255, 0.16);
-
-  /* 描边 */
-  --line: rgba(255, 255, 255, 0.07);
-  --line-mid: rgba(255, 255, 255, 0.12);
-  --line-strong: rgba(255, 255, 255, 0.2);
-
   /* 字体 */
   --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', serif;
   --font-sans: 'Noto Sans SC', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -51,8 +28,141 @@
   /* 动效 */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out: cubic-bezier(0.34, 1.2, 0.64, 1);
+
+  color-scheme: dark;
 }
 
+/* ------------------------------------------------------------
+   深色主题（默认）
+   ------------------------------------------------------------ */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* 背景 */
+  --bg-deep: #070b15;
+  --bg-surface: #0d1425;
+  --bg-card-1: #121c30;
+  --bg-card-2: #0b1322;
+  --bg-elevated: rgba(255, 255, 255, 0.03);
+  --bg-hover: rgba(212, 168, 83, 0.06);
+  --bg-header: rgba(7, 11, 21, 0.82);
+
+  /* 细填充：格子 / 悬浮行 / 进度条轨道 */
+  --wash: rgba(255, 255, 255, 0.015);
+  --track: rgba(255, 255, 255, 0.05);
+  --track-2: rgba(255, 255, 255, 0.11);
+  --glass: rgba(7, 11, 21, 0.85);
+  --news-hover: #16223a;
+
+  /* 金色主调 */
+  --gold: #d4a853;
+  --gold-bright: #e8c078;
+  --gold-dim: rgba(212, 168, 83, 0.12);
+  --gold-line: rgba(212, 168, 83, 0.28);
+  --gold-wash: rgba(212, 168, 83, 0.06);
+  --gold-glow: rgba(212, 168, 83, 0.07);
+  --on-gold: #17120a;
+
+  /* 语义色：A 股惯例，红涨绿跌 */
+  --up: #ef4444;
+  --up-dim: rgba(239, 68, 68, 0.12);
+  --up-line: rgba(239, 68, 68, 0.28);
+  --down: #22c55e;
+  --down-dim: rgba(34, 197, 94, 0.12);
+  --down-line: rgba(34, 197, 94, 0.28);
+  --warn: #f59e0b;
+  --warn-dim: rgba(245, 158, 11, 0.12);
+  --warn-line: rgba(245, 158, 11, 0.28);
+  --risk-line: rgba(214, 96, 96, 0.3);
+  --risk-wash: rgba(214, 96, 96, 0.06);
+
+  /* 文字 */
+  --text: #f1ede5;
+  --text-mid: rgba(255, 255, 255, 0.62);
+  --text-dim: rgba(255, 255, 255, 0.38);
+  --text-faint: rgba(255, 255, 255, 0.16);
+  --prose-text: rgba(241, 237, 229, 0.9);
+
+  /* 描边 */
+  --line: rgba(255, 255, 255, 0.07);
+  --line-mid: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(255, 255, 255, 0.2);
+
+  /* 阴影 / 氛围 */
+  --shadow-card: 0 18px 60px rgba(0, 0, 0, 0.55);
+  --shadow-menu: 0 18px 44px rgba(0, 0, 0, 0.55);
+  --grid-line: rgba(255, 255, 255, 0.008);
+  --glow-gold: rgba(212, 168, 83, 0.05);
+  --glow-up: rgba(239, 68, 68, 0.025);
+}
+
+/* ------------------------------------------------------------
+   浅色主题 · 暖纸 / 墨金
+   ------------------------------------------------------------ */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* 背景 */
+  --bg-deep: #f7f4ec;
+  --bg-surface: #fffdf8;
+  --bg-card-1: #fffdf8;
+  --bg-card-2: #f4ede0;
+  --bg-elevated: rgba(33, 29, 21, 0.04);
+  --bg-hover: rgba(139, 98, 22, 0.07);
+  --bg-header: rgba(250, 247, 240, 0.86);
+
+  --wash: rgba(33, 29, 21, 0.025);
+  --track: rgba(33, 29, 21, 0.09);
+  --track-2: rgba(33, 29, 21, 0.14);
+  --glass: rgba(255, 253, 248, 0.9);
+  --news-hover: #f3ebdb;
+
+  /* 金色主调：浅底压暗，保证小字号仍需可读 */
+  --gold: #8b6216;
+  --gold-bright: #6b4a0c;
+  --gold-dim: rgba(139, 98, 22, 0.1);
+  --gold-line: rgba(139, 98, 22, 0.3);
+  --gold-wash: rgba(139, 98, 22, 0.055);
+  --gold-glow: rgba(139, 98, 22, 0.06);
+  --on-gold: #fffdf8;
+
+  /* 语义色：红涨绿跌在浅底上加深一档 */
+  --up: #c62f22;
+  --up-dim: rgba(198, 47, 34, 0.09);
+  --up-line: rgba(198, 47, 34, 0.26);
+  --down: #0f7a44;
+  --down-dim: rgba(15, 122, 68, 0.1);
+  --down-line: rgba(15, 122, 68, 0.26);
+  --warn: #a35a06;
+  --warn-dim: rgba(163, 90, 6, 0.1);
+  --warn-line: rgba(163, 90, 6, 0.26);
+  --risk-line: rgba(178, 58, 52, 0.26);
+  --risk-wash: rgba(178, 58, 52, 0.055);
+
+  /* 文字 */
+  --text: #211d15;
+  --text-mid: rgba(33, 29, 21, 0.72);
+  --text-dim: rgba(33, 29, 21, 0.54);
+  --text-faint: rgba(33, 29, 21, 0.24);
+  --prose-text: rgba(30, 26, 18, 0.92);
+
+  /* 描边 */
+  --line: rgba(33, 29, 21, 0.09);
+  --line-mid: rgba(33, 29, 21, 0.15);
+  --line-strong: rgba(33, 29, 21, 0.26);
+
+  /* 阴影 / 氛围 */
+  --shadow-card: 0 16px 46px rgba(74, 58, 26, 0.14);
+  --shadow-menu: 0 18px 40px rgba(74, 58, 26, 0.16);
+  --grid-line: rgba(33, 29, 21, 0.022);
+  --glow-gold: rgba(139, 98, 22, 0.06);
+  --glow-up: rgba(198, 47, 34, 0.03);
+}
+
+/* ------------------------------------------------------------
+   全局重置
+   ------------------------------------------------------------ */
 *,
 *::before,
 *::after {
@@ -67,6 +177,7 @@ html {
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
   scroll-padding-top: 96px;
+  background: var(--bg-deep);
 }
 
 body {
@@ -83,8 +194,8 @@ body::before {
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(ellipse 900px 520px at 12% 0%, rgba(212, 168, 83, 0.05) 0%, transparent 70%),
-    radial-gradient(ellipse 700px 620px at 88% 12%, rgba(239, 68, 68, 0.025) 0%, transparent 70%);
+    radial-gradient(ellipse 900px 520px at 12% 0%, var(--glow-gold) 0%, transparent 70%),
+    radial-gradient(ellipse 700px 620px at 88% 12%, var(--glow-up) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -94,11 +205,20 @@ body::after {
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.008) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.008) 1px, transparent 1px);
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 64px 64px;
   pointer-events: none;
   z-index: 0;
+}
+
+/* 切换主题时短暂开启全局过渡，避免硬跳变；首屏不触发 */
+:root.theme-anim,
+:root.theme-anim *,
+:root.theme-anim *::before,
+:root.theme-anim *::after {
+  transition: background-color 0.24s var(--ease), border-color 0.24s var(--ease),
+    color 0.24s var(--ease), fill 0.24s var(--ease), box-shadow 0.24s var(--ease) !important;
 }
 
 a {
@@ -118,6 +238,12 @@ button {
   background: none;
   border: none;
   cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-line);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 ::selection {

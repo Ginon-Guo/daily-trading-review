@@ -34,11 +34,33 @@ const canon = canonical ?? new URL(Astro.url.pathname, Astro.site ?? SITE.url).h
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <meta name="theme-color" content="#070b15" />
+
+    <!-- 阅读模式：首屏绘制前定调，避免深色/浅色切换闪烁 -->
+    <script is:inline>
+      (function () {
+        try {
+          var m = localStorage.getItem('mc-theme');
+          if (m !== 'light' && m !== 'dark' && m !== 'system') m = 'system';
+          var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var t = m === 'system' ? (dark ? 'dark' : 'light') : m;
+          var d = document.documentElement;
+          d.setAttribute('data-theme', t);
+          d.setAttribute('data-mode', m);
+          d.style.colorScheme = t;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', t === 'dark' ? '#070b15' : '#f7f4ec');
+        } catch (e) {
+          /* 极端环境下保持默认深色 */
+        }
+      })();
+    </script>
+
     <title>{full}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canon} />
     {noindex && <meta name="robots" content="noindex, follow" />}
-    <meta name="theme-color" content="#070b15" />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE.name} />

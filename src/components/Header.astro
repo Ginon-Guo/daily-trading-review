@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../lib/seo';
+import ThemeToggle from './ThemeToggle.astro';
 
 const path = Astro.url.pathname;
 const items = [
@@ -18,14 +19,17 @@ const items = [
       <span class="brand__name">{SITE.name}</span>
       <span class="brand__en">{SITE.en}</span>
     </a>
-    <nav class="nav" aria-label="主导航">
-      {
-        items.map((it) => (
-          <a href={it.href} aria-current={it.match(path) ? 'true' : undefined}>
-            {it.label}
-          </a>
-        ))
-      }
-    </nav>
+    <div class="site-header__right">
+      <nav class="nav" aria-label="主导航">
+        {
+          items.map((it) => (
+            <a href={it.href} aria-current={it.match(path) ? 'true' : undefined}>
+              {it.label}
+            </a>
+          ))
+        }
+      </nav>
+      <ThemeToggle />
+    </div>
   </div>
 </header>

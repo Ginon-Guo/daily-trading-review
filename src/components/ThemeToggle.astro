@@ -1,0 +1,178 @@
+---
+/**
+ * 阅读模式切换：浅色 / 深色 / 跟随系统
+ *
+ * 状态存放在 localStorage('mc-theme')，首屏由 Base.astro 的内联脚本
+ * 提前写入 data-theme，避免闪烁；这里只负责交互与持久化。
+ */
+---
+
+<div class="theme-switch" data-theme-switch>
+  <button
+    class="theme-switch__btn"
+    type="button"
+    aria-label="阅读模式"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    data-theme-btn
+  >
+    <svg data-icon="light" viewBox="0 0 24 24" aria-hidden="true" hidden>
+      <circle cx="12" cy="12" r="4.2"></circle>
+      <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path>
+    </svg>
+    <svg data-icon="dark" viewBox="0 0 24 24" aria-hidden="true" hidden>
+      <path d="M20.8 13.4A8.6 8.6 0 1 1 10.6 3.2a6.9 6.9 0 0 0 10.2 10.2z"></path>
+    </svg>
+    <svg data-icon="system" viewBox="0 0 24 24" aria-hidden="true" hidden>
+      <rect x="2.6" y="4.2" width="18.8" height="12.4" rx="2"></rect>
+      <path d="M8.4 20.2h7.2M12 16.6v3.6"></path>
+    </svg>
+  </button>
+
+  <div class="theme-menu" role="menu" aria-label="阅读模式" data-theme-menu data-open="false">
+    <p class="theme-menu__t">阅读模式</p>
+    <button class="theme-opt" type="button" role="menuitemradio" aria-checked="false" data-mode="light">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"></circle>
+        <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path>
+      </svg>
+      <span>浅色</span>
+      <i class="theme-opt__mark" aria-hidden="true">✓</i>
+    </button>
+    <button class="theme-opt" type="button" role="menuitemradio" aria-checked="false" data-mode="dark">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.8 13.4A8.6 8.6 0 1 1 10.6 3.2a6.9 6.9 0 0 0 10.2 10.2z"></path>
+      </svg>
+      <span>深色</span>
+      <i class="theme-opt__mark" aria-hidden="true">✓</i>
+    </button>
+    <button class="theme-opt" type="button" role="menuitemradio" aria-checked="false" data-mode="system">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2.6" y="4.2" width="18.8" height="12.4" rx="2"></rect>
+        <path d="M8.4 20.2h7.2M12 16.6v3.6"></path>
+      </svg>
+      <span>跟随系统</span>
+      <i class="theme-opt__mark" aria-hidden="true">✓</i>
+    </button>
+  </div>
+</div>
+
+<script>
+  const KEY = 'mc-theme';
+  const COLORS = { dark: '#070b15', light: '#f7f4ec' };
+
+  const root = document.documentElement;
+  const wrap = document.querySelector<HTMLElement>('[data-theme-switch]');
+  const btn = wrap?.querySelector<HTMLButtonElement>('[data-theme-btn]');
+  const menu = wrap?.querySelector<HTMLElement>('[data-theme-menu]');
+  const opts = Array.from(wrap?.querySelectorAll<HTMLButtonElement>('.theme-opt') ?? []);
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+  const readMode = (): 'light' | 'dark' | 'system' => {
+    try {
+      const v = localStorage.getItem(KEY);
+      if (v === 'light' || v === 'dark' || v === 'system') return v;
+    } catch {
+      /* 隐私模式下 localStorage 不可用，忽略 */
+    }
+    return 'system';
+  };
+
+  const resolve = (mode: string) => (mode === 'system' ? (mq.matches ? 'dark' : 'light') : mode);
+
+  function paint(mode: string, animate = false) {
+    const theme = resolve(mode);
+    if (animate) {
+      root.classList.add('theme-anim');
+      window.setTimeout(() => root.classList.remove('theme-anim'), 260);
+    }
+    root.dataset.theme = theme;
+    root.dataset.mode = mode;
+    root.style.colorScheme = theme;
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', COLORS[theme as 'light' | 'dark']);
+
+    opts.forEach((o) => o.setAttribute('aria-checked', String(o.dataset.mode === mode)));
+    if (btn) {
+      btn.querySelectorAll('svg[data-icon]').forEach((svg) => {
+        (svg as SVGElement).toggleAttribute('hidden', svg.getAttribute('data-icon') !== mode);
+      });
+    }
+  }
+
+  function save(mode: string) {
+    try {
+      localStorage.setItem(KEY, mode);
+    } catch {
+      /* 忽略写入失败 */
+    }
+  }
+
+  function openMenu(open: boolean) {
+    if (!menu || !btn) return;
+    menu.dataset.open = String(open);
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      const active = opts.find((o) => o.getAttribute('aria-checked') === 'true');
+      window.setTimeout(() => active?.focus(), 40);
+    }
+  }
+
+  if (wrap && btn && menu) {
+    paint(readMode());
+
+    btn.addEventListener('click', () => openMenu(menu.dataset.open !== 'true'));
+
+    opts.forEach((o) => {
+      o.addEventListener('click', () => {
+        const mode = o.dataset.mode || 'system';
+        save(mode);
+        paint(mode, true);
+        openMenu(false);
+        btn.focus();
+      });
+    });
+
+    menu.addEventListener('keydown', (e) => {
+      const i = opts.indexOf(document.activeElement as HTMLButtonElement);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        openMenu(false);
+        btn.focus();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        opts[(i + 1 + opts.length) % opts.length].focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        opts[(i - 1 + opts.length) % opts.length].focus();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        opts[0].focus();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        opts[opts.length - 1].focus();
+      } else if (e.key === 'Tab') {
+        openMenu(false);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target as Node)) openMenu(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.dataset.open === 'true') {
+        openMenu(false);
+        btn.focus();
+      }
+    });
+
+    // 系统外观变化时，仅“跟随系统”模式需要重绘
+    const onSchemeChange = () => {
+      if ((root.dataset.mode || 'system') === 'system') paint('system', true);
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSchemeChange);
+    else mq.addListener(onSchemeChange);
+  }
+</script>
