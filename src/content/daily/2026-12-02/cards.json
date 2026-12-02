@@ -1,0 +1,323 @@
+{
+  "date": "2026-12-02",
+  "status": "published",
+  "title": "2026-12-02 复盘速览",
+  "summary": "缩量修复：涨停回到89家、跌停仅1家，但成交1.82万亿连续两日不足2万亿",
+  "tags": [
+    "缩量修复",
+    "华为算力",
+    "商业航天"
+  ],
+  "sources": [
+    "财联社",
+    "证券时报·数据宝",
+    "东方财富",
+    "同花顺iFinD",
+    "第一财经"
+  ],
+  "publishedAt": "2026-12-02T20:30:00+08:00",
+  "cards": [
+    {
+      "slot": 1,
+      "id": "dashboard",
+      "type": "dashboard",
+      "title": "指数",
+      "subtitle": "市值越小，涨得越多",
+      "tags": [
+        {
+          "text": "小盘占优",
+          "type": "up"
+        }
+      ],
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": 3667.76,
+          "changePct": 0.4
+        },
+        {
+          "name": "深证成指",
+          "value": 11062.43,
+          "changePct": 0.55
+        },
+        {
+          "name": "创业板指",
+          "value": 2484.3,
+          "changePct": 0.62
+        },
+        {
+          "name": "科创50",
+          "value": 1397.74,
+          "changePct": 1.9
+        }
+      ],
+      "summary": "北证50 +2.53% 居首、沪深300 -0.15% 唯一收跌；补了3667缺口，收盘没站上3674.49"
+    },
+    {
+      "slot": 2,
+      "id": "market",
+      "type": "market",
+      "title": "量能与宽度",
+      "subtitle": "情绪修复，量能没修复",
+      "tags": [
+        {
+          "text": "价升量缩",
+          "type": "warn"
+        }
+      ],
+      "turnover": {
+        "value": 18182.76,
+        "change": -812.89
+      },
+      "advancers": 3803,
+      "decliners": 1598,
+      "limitUp": 89,
+      "limitDown": 1,
+      "extras": [
+        {
+          "label": "封板率",
+          "value": "75%",
+          "tone": "up"
+        },
+        {
+          "label": "连板晋级率",
+          "value": "28.57%",
+          "tone": "up"
+        },
+        {
+          "label": "连板股",
+          "value": "12 只",
+          "tone": "down"
+        },
+        {
+          "label": "炸板",
+          "value": "29 家",
+          "tone": "muted"
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "id": "sectors-up",
+      "type": "sectors",
+      "title": "领涨板块",
+      "subtitle": "算力最硬，航天最政策",
+      "direction": "up",
+      "items": [
+        {
+          "name": "黑色家电",
+          "changePct": 5.51,
+          "note": "四川长虹4天3板，AI家电+ICT算力双属性"
+        },
+        {
+          "name": "IT服务",
+          "changePct": 5.51,
+          "note": "DeepSeek开源昇腾推理，净流入33.17亿"
+        },
+        {
+          "name": "航天装备",
+          "changePct": 4.11,
+          "note": "《求是》文章+SpaceX太空算力双催化"
+        },
+        {
+          "name": "军工电子",
+          "changePct": 3.82,
+          "note": "智明达20CM 4天3板，跟随航天弹性"
+        },
+        {
+          "name": "元件",
+          "changePct": 3.53,
+          "note": "PCB缺口至少到2027H1，方邦20CM"
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "id": "sectors-down",
+      "type": "sectors",
+      "title": "领跌板块",
+      "subtitle": "顺周期集体失血",
+      "direction": "down",
+      "items": [
+        {
+          "name": "乘用车",
+          "changePct": -2.99,
+          "note": "资金从顺周期撤向科技，重汽跌超5%"
+        },
+        {
+          "name": "工程机械",
+          "changePct": -2.35,
+          "note": "11月制造业PMI 49.4%仍在收缩区"
+        },
+        {
+          "name": "水泥",
+          "changePct": -2.06,
+          "note": "建筑业商务活动49.5%，冬季淡季"
+        },
+        {
+          "name": "摩托车",
+          "changePct": -1.88,
+          "note": "前期出口链强势股获利了结"
+        },
+        {
+          "name": "电池",
+          "changePct": -1.44,
+          "note": "宁德时代-3.27%，主力流出11.63亿"
+        }
+      ]
+    },
+    {
+      "slot": 5,
+      "id": "flow",
+      "type": "flow",
+      "title": "资金流向",
+      "subtitle": "TMT吸金111亿，龙虎榜双卖",
+      "inflow": [
+        {
+          "name": "计算机",
+          "amount": 51.8
+        },
+        {
+          "name": "电子",
+          "amount": 42.85
+        },
+        {
+          "name": "机械设备",
+          "amount": 23.52
+        },
+        {
+          "name": "通信",
+          "amount": 16.46
+        },
+        {
+          "name": "食品饮料",
+          "amount": 13.04
+        }
+      ],
+      "outflow": [
+        {
+          "name": "汽车",
+          "amount": -19.57
+        },
+        {
+          "name": "电力设备",
+          "amount": -14.76
+        },
+        {
+          "name": "医药生物",
+          "amount": -11.57
+        },
+        {
+          "name": "传媒",
+          "amount": -7.5
+        },
+        {
+          "name": "非银金融",
+          "amount": -4.98
+        }
+      ],
+      "northbound": {
+        "rows": [
+          {
+            "label": "主力净流入",
+            "value": "+160.89 亿",
+            "tone": "up"
+          },
+          {
+            "label": "另一口径",
+            "value": "-130.9 亿",
+            "tone": "down"
+          },
+          {
+            "label": "北向成交额",
+            "value": "2341.63 亿",
+            "tone": "muted"
+          },
+          {
+            "label": "龙虎榜北向",
+            "value": "-3.76 亿",
+            "tone": "down"
+          }
+        ]
+      },
+      "warning": "主力资金两个口径方向相反；龙虎榜机构-4.58亿、北向-3.76亿，普涨日大资金在减"
+    },
+    {
+      "slot": 6,
+      "id": "spotlight",
+      "type": "spotlight",
+      "title": "盘面聚焦",
+      "subtitle": "高度在，钱在撤",
+      "items": [
+        {
+          "kind": "leader",
+          "label": "全场最高标",
+          "title": "荣联科技 9天6板",
+          "note": "累计+73.48%，随时面临异动核查"
+        },
+        {
+          "kind": "leader",
+          "label": "资金共识",
+          "title": "拓维信息 5连板",
+          "note": "龙虎榜净买3.58亿、北向+2.74亿"
+        },
+        {
+          "kind": "leader",
+          "label": "建仓痕迹",
+          "title": "中国卫星 首板",
+          "note": "封单22.97亿全场最大，不是博弈"
+        },
+        {
+          "kind": "risk",
+          "label": "红盘派发",
+          "title": "中际旭创",
+          "note": "成交179.91亿、主力净流出12.49亿"
+        }
+      ]
+    },
+    {
+      "slot": 7,
+      "id": "thesis",
+      "type": "thesis",
+      "title": "一句话",
+      "subtitle": "核心判断",
+      "headline": "宽度回来了，量没回来。",
+      "note": "涨停89、跌停1、晋级率28.57%，情绪修复是真的；但成交1.82万亿连续两日低于2万亿，机构与北向龙虎榜双卖——修复的是赚钱效应，不是资金水位。"
+    },
+    {
+      "slot": 8,
+      "id": "watchlist",
+      "type": "watchlist",
+      "title": "明日验证",
+      "subtitle": "量能是唯一裁决者",
+      "forDate": "2026-12-03",
+      "items": [
+        {
+          "text": "两市成交额 2.0万亿以上升级，1.75万亿以下退潮",
+          "note": "今日1.82万亿"
+        },
+        {
+          "text": "连板晋级率 30%以上加速，20%以下修复失败",
+          "note": "今日28.57%"
+        },
+        {
+          "text": "证通电子竞价 +3%以上，翻绿即C情景",
+          "note": "6板换手52%在撤"
+        },
+        {
+          "text": "拓维信息能否6板，炸板即分歧",
+          "note": "资金共识最强"
+        },
+        {
+          "text": "科创50 站稳1400打开空间，失守1370结束",
+          "note": "今日1397.74"
+        },
+        {
+          "text": "中际旭创跌幅2%以内企稳，3%以上定价崩塌",
+          "note": "今日净流出12.49亿"
+        }
+      ],
+      "footer": "总仓4成、现金6成；只买机构与北向共同净买的5只票"
+    }
+  ]
+}
