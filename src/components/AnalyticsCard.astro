@@ -1,0 +1,40 @@
+---
+/**
+ * 站点统计卡片（对标主站 heo 主题的 AnalyticsCard）
+ * - 文章数、建站天数：构建期本地计算
+ * - 访问量(page_pv)、访客数(site_uv)：由 Base.astro 全局引入的 Vercount 脚本填充
+ *   span 必须带 id（Vercount 用 getElementById），类名兼容不蒜子旧标记
+ */
+interface Props {
+  postCount: number;
+  siteCreateDate?: string;
+}
+
+const { postCount, siteCreateDate = '2026-06-03' } = Astro.props;
+
+const targetDate = new Date(siteCreateDate);
+const today = new Date();
+const diffDays = Math.max(
+  0,
+  Math.ceil((today.getTime() - targetDate.getTime()) / (1000 * 60 * 60 * 24))
+);
+---
+
+<section class="stat-card" aria-label="站点统计">
+  <div class="stat-card__row">
+    <span class="stat-card__label">文章数</span>
+    <span class="stat-card__value">{postCount}</span>
+  </div>
+  <div class="stat-card__row">
+    <span class="stat-card__label">建站天数</span>
+    <span class="stat-card__value">{diffDays} 天</span>
+  </div>
+  <div class="stat-card__row">
+    <span class="stat-card__label">访问量</span>
+    <span class="stat-card__value" id="busuanzi_value_page_pv">—</span>
+  </div>
+  <div class="stat-card__row">
+    <span class="stat-card__label">访客数</span>
+    <span class="stat-card__value" id="busuanzi_value_site_uv">—</span>
+  </div>
+</section>

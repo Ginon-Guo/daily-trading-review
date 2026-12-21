@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import EntryList from '../components/EntryList.astro';
+import AnalyticsCard from '../components/AnalyticsCard.astro';
 import { listDays, listBriefings, listMonthly, timeline } from '../lib/entries';
 import { fmtDateDot, fmtNum, fmtPct, weekdayCN, dirClass } from '../lib/format';
 import { SITE } from '../lib/seo';
@@ -101,17 +102,20 @@ const counts = {
               )}
             </div>
 
-            {indices.length > 0 && (
-              <aside class="index-board">
-                {indices.map((i) => (
-                  <div class="index-board__row">
-                    <span class="index-board__name">{i.name}</span>
-                    <span class="index-board__val">{fmtNum(i.value)}</span>
-                    <span class={`index-board__chg ${dirClass(i.changePct)}`}>{fmtPct(i.changePct)}</span>
-                  </div>
-                ))}
-              </aside>
-            )}
+            <div class="hero__aside">
+              {indices.length > 0 && (
+                <aside class="index-board">
+                  {indices.map((i) => (
+                    <div class="index-board__row">
+                      <span class="index-board__name">{i.name}</span>
+                      <span class="index-board__val">{fmtNum(i.value)}</span>
+                      <span class={`index-board__chg ${dirClass(i.changePct)}`}>{fmtPct(i.changePct)}</span>
+                    </div>
+                  ))}
+                </aside>
+              )}
+              <AnalyticsCard postCount={counts.daily + counts.briefing + counts.monthly} />
+            </div>
           </div>
         </section>
       )
