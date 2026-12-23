@@ -72,6 +72,8 @@ const canon = canonical ?? new URL(Astro.url.pathname, Astro.site ?? SITE.url).h
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- 液态玻璃运行时（MIT，与 Ginon 门户同源，副本见 public/vendor/）；同步加载以保证页头脚本执行时全局可用 -->
+    <script is:inline src="/vendor/liquid-glass.global.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

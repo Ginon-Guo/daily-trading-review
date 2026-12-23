@@ -12,25 +12,89 @@ const items = [
 ];
 ---
 
-<header class="site-header">
+<header class="site-header" data-site-header>
   <div class="wrap site-header__inner">
     <a class="brand" href="/">
-      <i class="brand__mark"></i>
+      <i class="brand__mark" aria-hidden="true"></i>
       <span class="brand__name">{SITE.name}</span>
       <span class="brand__en">{SITE.en}</span>
     </a>
-    <div class="site-header__right">
-      <nav class="nav" aria-label="主导航">
-        {
-          items.map((it) => (
-            <a href={it.href} aria-current={it.match(path) ? 'true' : undefined}>
-              {it.label}
-            </a>
-          ))
-        }
-        <a href="https://blog.ginonhub.com/" target="_blank" rel="noopener noreferrer">主站</a>
-      </nav>
+
+    <nav class="nav" aria-label="主导航" data-nav>
+      {
+        items.map((it) => (
+          <a href={it.href} aria-current={it.match(path) ? 'true' : undefined}>
+            {it.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="site-header__actions">
       <ThemeToggle />
     </div>
   </div>
 </header>
+
+<script>
+  /* ------------------------------------------------------------
+     页头吸顶：滚动超过 10px 后浮出毛玻璃底并收窄高度
+     ------------------------------------------------------------ */
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  if (header) {
+    const onScroll = () => header.classList.toggle('is-stuck', window.scrollY > 10);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  /* ------------------------------------------------------------
+     液态玻璃增强：与 Ginon 门户同一份运行时（DOM 渲染器）
+     只做渐进增强——脚本缺失、用户开启「减少透明度」时退回纯 CSS 毛玻璃
+     ------------------------------------------------------------ */
+  type Glass = { destroy?: () => void };
+  const LG = (window as unknown as { LiquidGlass?: { glassify?: (el: Element, opts: Record<string, unknown>) => Glass[] } })
+    .LiquidGlass;
+  const reduceTransparency = window.matchMedia('(prefers-reduced-transparency: reduce)');
+  let glasses: Glass[] = [];
+
+  function mountGlass() {
+    glasses.forEach((g) => {
+      try {
+        g.destroy?.();
+      } catch {
+        /* 旧实例已随 DOM 失效 */
+      }
+    });
+    glasses = [];
+    if (!LG || typeof LG.glassify !== 'function' || reduceTransparency.matches) return;
+
+    const base = {
+      renderer: 'dom',
+      keepBackground: true,
+      blurAmount: 0.1,
+      refraction: 0.55,
+      chromAberration: 0.035,
+      edgeHighlight: 0.26,
+      specular: 0.16,
+      saturation: 0.12,
+      shadowOpacity: 0,
+      shadowSpread: 0,
+      shadowOffsetY: 0,
+    };
+
+    try {
+      document.querySelectorAll('.site-header .nav').forEach((el) => {
+        glasses.push(...LG.glassify!(el, { ...base, cornerRadius: 999, zRadius: 14, button: true }));
+      });
+      document.querySelectorAll('.site-header .theme-switch__btn').forEach((el) => {
+        glasses.push(...LG.glassify!(el, { ...base, cornerRadius: 999, zRadius: 12, button: true }));
+      });
+    } catch (err) {
+      console.warn('[header] LiquidGlass skipped:', err);
+    }
+  }
+
+  mountGlass();
+  if (reduceTransparency.addEventListener) reduceTransparency.addEventListener('change', mountGlass);
+  else reduceTransparency.addListener(mountGlass);
+</script>
