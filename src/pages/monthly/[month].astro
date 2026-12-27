@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import DonateCard from '../../components/DonateCard.astro';
 import { listMonthly, listCardsInMonth, listAllCards } from '../../lib/entries';
 import { monthlyStats } from '../../lib/aggregate';
 import { fmtMonthCN, fmtPct, fmtNum, fmtInt, dirClass, barWidths } from '../../lib/format';
@@ -294,6 +295,7 @@ const jsonLd = articleJsonLd({
           </div>
           <a class="btn" href={`/archive/${m.month}`}>查看本月归档 <span class="btn__arrow">→</span></a>
         </div>
+        <DonateCard />
       </article>
 
       <aside class="toc" aria-label="目录">

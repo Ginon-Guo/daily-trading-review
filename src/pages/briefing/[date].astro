@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import DonateCard from '../../components/DonateCard.astro';
 import { listBriefings } from '../../lib/entries';
 import { fmtDateDot, fmtDateCN, weekdayCN, readingMinutes } from '../../lib/format';
 import { articleJsonLd, SITE } from '../../lib/seo';
@@ -98,6 +99,8 @@ const jsonLd = articleJsonLd({
             </div>
           )
         }
+
+        <DonateCard />
 
         <nav class="pager">
           <a href="/briefing">

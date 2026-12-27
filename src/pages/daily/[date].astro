@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CardDeck from '../../components/CardDeck.astro';
 import QuickFacts from '../../components/QuickFacts.astro';
+import DonateCard from '../../components/DonateCard.astro';
 import { listDays, neighbours, type DayBundle } from '../../lib/entries';
 import { fmtDateDot, fmtDateCN, weekdayCN, countWords, readingMinutes } from '../../lib/format';
 import { reportJsonLd, SITE } from '../../lib/seo';
@@ -128,6 +129,8 @@ const jsonLd = report
                 </a>
               </div>
             )}
+
+            <DonateCard />
 
             <nav class="pager">
               {prev ? (
