@@ -6,21 +6,24 @@ const qr = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFB
 <section class="donate" aria-label="赞赏支持">
   <div class="donate__t">请作者喝杯茶 🍵</div>
   <p class="donate__d">报告对你有帮助？欢迎扫码赞赏，支持本站持续更新。</p>
-  <img class="donate__qr" src={qr} alt="Ginon 的微信赞赏码" width="300" height="300" loading="lazy" />
+  <img class="donate__qr" src={qr} alt="Ginon 的微信赞赏码" width="150" height="150" loading="lazy" />
   <div class="donate__note">微信扫码 · 完全自愿 · 不构成投资建议</div>
 </section>
 <style>
   .donate {
-    margin-top: 46px;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 32px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    padding: 28px 24px;
+    padding: 16px 14px;
     text-align: center;
     background: linear-gradient(100deg, var(--bg-card-1), var(--bg-card-2));
     backdrop-filter: blur(12px);
   }
-  .donate__t { font-family: var(--font-serif); font-size: 17px; font-weight: 600; }
-  .donate__d { font-size: 13px; color: var(--text-dim); margin: 8px 0 18px; line-height: 1.6; }
-  .donate__qr { width: min(300px, 80vw); height: auto; border-radius: 16px; display: block; margin: 0 auto; }
-  .donate__note { font-size: 12px; color: var(--text-dim); margin-top: 14px; }
+  .donate__t { font-family: var(--font-serif); font-size: 14px; font-weight: 600; }
+  .donate__d { font-size: 12px; color: var(--text-dim); margin: 5px 0 10px; line-height: 1.6; }
+  .donate__qr { width: min(150px, 55vw); height: auto; border-radius: 10px; display: block; margin: 0 auto; }
+  .donate__note { font-size: 11px; color: var(--text-dim); margin-top: 8px; }
 </style>
